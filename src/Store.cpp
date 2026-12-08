@@ -1,4 +1,5 @@
 #include "Artwork.h"
+#include "ResultsViewport.h"
 
 #include <Application.h>
 #include <Button.h>
@@ -6,6 +7,9 @@
 #include <CardView.h>
 #include <GroupView.h>
 #include <LayoutBuilder.h>
+#include <ListView.h>
+#include <ScrollView.h>
+#include <StringItem.h>
 #include <MenuBar.h>
 #include <MenuItem.h>
 #include <MessageRunner.h>
@@ -24,7 +28,7 @@ namespace {
 enum {
 	kDetails = 'dtls', kBack = 'back', kGo = 'goto', kFind = 'find',
 	kFilter = 'fltr', kStart = 'strt', kCancel = 'cncl', kTick = 'tick',
-	kReset = 'rset', kShot = 'shot', kEnlarge = 'zoom', kReflow = 'flow'
+	kReset = 'rset', kShot = 'shot', kEnlarge = 'zoom', kReflow = 'flow', kCategory = 'ctgy'
 };
 enum Section { Browse, Updates, Installed };
 enum InstallState { Available, Older, Current };
@@ -73,18 +77,37 @@ void Empty(BGroupView* group)
 
 float Unit() { return be_plain_font->Size(); }
 
+int CatalogColumns(float windowWidth)
+{
+	// Leave room for the sidebar and an operable pair of native buttons on each card.
+	return std::clamp(int((windowWidth / Unit() - 12) / 26), 1, 3);
+}
+
+class CategoryItem : public BStringItem {
+public:
+	using BStringItem::BStringItem;
+	void Update(BView* owner, const BFont* font) override
+	{
+		BStringItem::Update(owner, font);
+		SetHeight(Height() + ceilf(font->Size() * .65f));
+	}
+};
+
 class StoreWindow : public BWindow {
 public:
 	StoreWindow(const Artwork& artwork);
+	~StoreWindow() override;
 	void MessageReceived(BMessage*) override;
+	void DispatchMessage(BMessage*, BHandler*) override;
 	void FrameResized(float width, float height) override;
 private:
 	BGroupView* Identity(int app, float iconSize, float titleSize);
 	BButton* Action(int app);
 	BGroupView* Card(int app);
 	BGroupView* Row(int app, Section section);
+	void AddCardIdentity(BGroupLayout* header, int app);
 	void Refresh();
-	void Populate(Section section);
+	void Populate(Section section, bool resetPosition = false);
 	void Detail();
 	void GoBack();
 	void Navigate(Section section);
@@ -97,7 +120,10 @@ private:
 	InstallState fState[kAppCount] = {Available, Older};
 	BTabView* fTabs;
 	BCardView* fPages;
-	BGroupView* fResults[3];
+	ResultsViewport* fResults[3];
+	BListView* fCategories;
+	BStringView* fBrowseHeading;
+	Category fCategory = Category::All;
 	BGroupView* fDetail;
 	BTextControl* fSearch;
 	BMenuItem* fBackItem;
@@ -113,12 +139,15 @@ private:
 	int32 fGeneration = 0;
 	std::unique_ptr<BMessageRunner> fTimer;
 	bool fCompact = false;
+	int fColumns = 2;
 };
 
 StoreWindow::StoreWindow(const Artwork& art)
-	: BWindow(BRect(100, 100, 995, 655), "airStore", B_TITLED_WINDOW,
+	: BWindow(BRect(100, 100, 1099, 749), "airStore", B_TITLED_WINDOW,
 		B_AUTO_UPDATE_SIZE_LIMITS | B_QUIT_ON_WINDOW_CLOSE), fArt(art)
 {
+	fColumns = CatalogColumns(Bounds().Width());
+	fCompact = Bounds().Width() < 50 * Unit();
 	auto* bar = new BMenuBar("Menu");
 	auto* store = new BMenu("Store");
 	store->AddItem(new BMenuItem("Reset preview", new BMessage(kReset)));
@@ -141,16 +170,45 @@ StoreWindow::StoreWindow(const Artwork& art)
 	fTabs->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
 	fSearch = new BTextControl("Search", "Search", "", nullptr);
 	fSearch->SetModificationMessage(new BMessage(kFilter));
+	fSearch->SetExplicitMinSize(BSize(13 * Unit(), B_SIZE_UNSET));
 	fSearch->SetExplicitPreferredSize(BSize(17 * Unit(), B_SIZE_UNSET));
 	const char* headings[] = {"Browse apps", "Available updates", "Installed apps"};
 	for (int i = 0; i < 3; i++) {
 		auto* page = new BGroupView(sections[i], B_VERTICAL);
-		auto head = BLayoutBuilder::Group<>(page).SetInsets(B_USE_WINDOW_SPACING)
-			.AddGroup(B_HORIZONTAL);
-		head.Add(Label(headings[i], 1.65, true)).AddGlue();
-		if (i == Browse) head.Add(fSearch);
-		fResults[i] = new BGroupView("Results", B_VERTICAL);
-		page->GroupLayout()->AddView(fResults[i], 1);
+		auto layout = BLayoutBuilder::Group<>(page).SetInsets(B_USE_WINDOW_SPACING);
+		auto* results = new ResultsViewport();
+		fResults[i] = results;
+		auto* scroller = new BScrollView("Scroll apps", results, 0, false, true, B_NO_BORDER);
+		if (i == Browse) {
+			fCategories = new BListView("Categories");
+			float width = 0;
+			for (int c = 0; c < static_cast<int>(Category::Count); c++) {
+				int count = 0;
+				for (const Listing& entry : kCatalog)
+					if (entry.InCategory(static_cast<Category>(c))) count++;
+				BString label;
+				label.SetToFormat("%s (%d)", kCategories[c], count);
+				fCategories->AddItem(new CategoryItem(label));
+				width = std::max(width, ceilf(be_plain_font->StringWidth(label)) + 14);
+			}
+			fCategories->SetSelectionMessage(new BMessage(kCategory));
+			fCategories->Select(0);
+			auto* sidebar = new BGroupView("Category sidebar", B_VERTICAL);
+			sidebar->SetExplicitMinSize(BSize(width + 4, B_SIZE_UNSET));
+			sidebar->SetExplicitMaxSize(BSize(width + 4, B_SIZE_UNLIMITED));
+			BLayoutBuilder::Group<>(sidebar)
+				.Add(Label("Categories", 1.1f, true), 0)
+				.Add(new BScrollView("Browse categories", fCategories, 0, false, false, B_PLAIN_BORDER));
+			fBrowseHeading = Label(headings[i], 1.65f, true);
+			layout.AddGroup(B_HORIZONTAL, B_USE_WINDOW_SPACING)
+				.Add(sidebar, 0)
+				.AddGroup(B_VERTICAL)
+					.AddGroup(B_HORIZONTAL)
+						.Add(fBrowseHeading, 1).Add(fSearch, 0).End()
+					.Add(scroller, 1);
+		} else {
+			layout.Add(Label(headings[i], 1.65f, true), 0).Add(scroller, 1);
+		}
 		fTabs->AddTab(page);
 	}
 	fDetail = new BGroupView("App details", B_VERTICAL);
@@ -182,7 +240,7 @@ BGroupView* StoreWindow::Identity(int app, float size, float title)
 {
 	auto* group = new BGroupView(B_HORIZONTAL);
 	BLayoutBuilder::Group<>(group)
-		.Add(new Picture("App icon", fArt.icons[app].get(), app, size * Unit(), true), 0)
+		.Add(new Picture("App icon", fArt.icons[app].get(), app, size * Unit(), PictureMode::Icon), 0)
 		.AddGroup(B_VERTICAL, 0)
 			.Add(Label(kCatalog[app].name, title, true))
 			.Add(Label(kCatalog[app].category));
@@ -200,68 +258,92 @@ BButton* StoreWindow::Action(int app)
 	return button;
 }
 
+void StoreWindow::AddCardIdentity(BGroupLayout* header, int app)
+{
+	BFont title(be_bold_font);
+	title.SetSize(1.4f * Unit());
+	BLayoutBuilder::Group<>(header)
+		.Add(new Picture("App icon", fArt.icons[app].get(), app, 3.3f * Unit(), PictureMode::Icon), 0)
+		.AddGroup(B_VERTICAL, 0)
+			.Add(new CardLabel(kCatalog[app].name, title))
+			.Add(new CardLabel(kCatalog[app].category, *be_plain_font));
+}
+
 BGroupView* StoreWindow::Card(int app)
 {
-	if (fCompact) return Row(app, Browse);
-	auto* card = new BGroupView(kCatalog[app].name, B_VERTICAL);
-	auto* image = new Picture("App preview", fArt.shots[app][0].get(), app, 8 * Unit(), false, kDetails);
+	auto* card = new AppCard(app);
+	const Listing& item = kCatalog[app];
+	auto* image = new Picture("App preview", fArt.previews[app].get(), app, 13.5f * Unit(),
+		PictureMode::Preview, kDetails);
+	image->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, 13.5f * Unit()));
 	image->SetToolTip("View app details");
-	BLayoutBuilder::Group<>(card)
-		.Add(image, 1)
-		.Add(Identity(app, 3.3f, 1.4f), 0)
-		.Add(Paragraph(kCatalog[app].tagline), 0)
+	auto layout = BLayoutBuilder::Group<>(card);
+	layout.SetInsets(B_USE_WINDOW_SPACING).Add(image, 0);
+	AddCardIdentity(layout.AddGroup(B_HORIZONTAL).Layout(), app);
+	layout.Add(new CardLabel(item.tagline, *be_plain_font), 0)
 		.AddGroup(B_HORIZONTAL)
 			.Add(new BButton("View details", Command(kDetails, app)))
-			.AddGlue()
-			.Add(Action(app));
+			.AddGlue().Add(Action(app));
 	return card;
 }
 
 BGroupView* StoreWindow::Row(int app, Section section)
 {
-	auto* row = new BGroupView(kCatalog[app].name, B_VERTICAL, B_USE_HALF_ITEM_SPACING);
+	auto* row = new AppCard(app);
 	auto layout = BLayoutBuilder::Group<>(row);
-	layout.AddGroup(B_HORIZONTAL)
-		.Add(Identity(app, 3.2f, 1.25f)).AddGlue()
+	auto header = layout.SetInsets(B_USE_WINDOW_SPACING).AddGroup(B_HORIZONTAL);
+	AddCardIdentity(header.AddGroup(B_HORIZONTAL).Layout(), app);
+	header.AddGlue()
 		.Add(new BButton("View details", Command(kDetails, app))).Add(Action(app));
 	BString note;
 	if (section == Updates)
 		note.SetToFormat("Version 43 · build 13  →  build 14     ·     %s", kCatalog[app].size);
-	else if (section == Installed)
+	else
 		note.SetToFormat("Installed version %s", fState[app] == Older ? "43 · build 13" : kCatalog[app].version);
-	else note = kCatalog[app].tagline;
-	layout.Add(Label(note));
-	if (section == Updates)
-		layout.Add(Label("What’s new", 1, true)).Add(Paragraph(kCatalog[app].releaseNote), 0);
+	layout.Add(new CardLabel(kCatalog[app].tagline, *be_plain_font))
+		.Add(new CardLabel(note, *be_plain_font));
+	if (section == Updates) {
+		auto* release = Paragraph(kCatalog[app].releaseNote);
+		release->SetViewColor(row->ViewColor());
+		release->SetLowColor(row->ViewColor());
+		layout.Add(new CardLabel("What’s new", *be_bold_font)).Add(release, 0);
+	}
 	return row;
 }
 
-void StoreWindow::Populate(Section section)
+void StoreWindow::Populate(Section section, bool resetPosition)
 {
-	BGroupView* root = fResults[section];
-	Empty(root);
-	const bool columns = section == Browse && !fCompact;
-	auto* list = new BGroupView("App list", columns ? B_HORIZONTAL : B_VERTICAL, B_USE_WINDOW_SPACING);
-	root->GroupLayout()->AddView(list);
+	auto* list = new BGroupView("App list", B_VERTICAL, B_USE_WINDOW_SPACING);
 	int count = 0;
+	BGroupView* row = nullptr;
 	for (int app = 0; app < kAppCount; app++) {
 		const auto& entry = kCatalog[app];
-		BString keywords(entry.name);
-		keywords << " " << entry.category << " " << entry.tagline;
-		if (section == Browse && keywords.IFindFirst(fSearch->Text()) < 0 && *fSearch->Text()) continue;
-		if (section == Updates && fState[app] != Older) continue;
-		if (section == Installed && fState[app] == Available) continue;
-		if (count && !columns)
-			list->GroupLayout()->AddView(new BSeparatorView(B_HORIZONTAL), 0);
-		list->GroupLayout()->AddView(section == Browse ? Card(app) : Row(app, section), columns ? 1 : 0);
+		if (section == Browse) {
+			if (!entry.InCategory(fCategory)) continue;
+			BString keywords(entry.name);
+			keywords << " " << entry.category << " " << entry.tagline;
+			if (*fSearch->Text() && keywords.IFindFirst(fSearch->Text()) < 0) continue;
+			if (count % fColumns == 0) {
+				row = new BGroupView("Catalog row", B_HORIZONTAL, B_USE_WINDOW_SPACING);
+				list->GroupLayout()->AddView(row);
+			}
+			row->GroupLayout()->AddView(Card(app));
+		} else {
+			if (section == Updates && fState[app] != Older) continue;
+			if (section == Installed && fState[app] == Available) continue;
+			list->GroupLayout()->AddView(Row(app, section));
+		}
 		count++;
 	}
+	if (row && count % fColumns != 0) {
+		for (int i = count % fColumns; i < fColumns; i++)
+			BLayoutBuilder::Group<>(row).AddGlue();
+	}
 	if (!count) {
-		list->GroupLayout()->SetOrientation(B_VERTICAL);
 		const char* empty[] = {"No apps match your search.", "Your apps are up to date.", "No apps installed."};
 		list->GroupLayout()->AddView(Label(empty[section], 1.12f));
 	}
-	if (!columns || count < 2) BLayoutBuilder::Group<>(list).AddGlue();
+	fResults[section]->SetContents(list, resetPosition);
 }
 
 void StoreWindow::Refresh()
@@ -276,10 +358,11 @@ void StoreWindow::Refresh()
 
 void StoreWindow::SetShot(int index)
 {
-	fShot = (index + kShots) % kShots;
-	fPreview->SetBitmap(fArt.shots[fDetailApp][fShot].get());
+	int count = kCatalog[fDetailApp].ShotCount();
+	fShot = (index + count) % count;
+	fPreview->LoadShot(fShot);
 	BString caption;
-	caption.SetToFormat("%d of %d   ·   %s", fShot + 1, kShots, kCatalog[fDetailApp].captions[fShot]);
+	caption.SetToFormat("%d of %d   ·   %s", fShot + 1, count, kCatalog[fDetailApp].captions[fShot]);
 	fCaption->SetText(caption);
 }
 
@@ -292,7 +375,7 @@ void StoreWindow::Detail()
 	back << sections[fTabs->Selection()];
 	BString meta("Version ");
 	meta << item.version << "     ·     " << item.size << "     ·     air/OS";
-	fPreview = new Picture("Screenshot", fArt.shots[app][fShot].get(), app, 8 * Unit(), false, kEnlarge);
+	fPreview = new Picture("Screenshot", nullptr, app, 8 * Unit(), PictureMode::Preview, kEnlarge);
 	fPreview->SetToolTip("Enlarge screenshot");
 	fCaption = new BStringView("Screenshot caption", "");
 	fCaption->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
@@ -312,11 +395,13 @@ void StoreWindow::Detail()
 		.Add(fPreview, 1)
 		.Add(fCaption, 0)
 		.AddGroup(B_HORIZONTAL)
-			.Add(new BButton("Previous", Command(kShot, -1)))
-			.Add(new BButton("Next", Command(kShot, 1)))
+			.Add(ShotButton(false, Command(kShot, -1)))
+			.Add(ShotButton(true, Command(kShot, 1)))
 			.AddGlue().Add(new BButton("Enlarge…", new BMessage(kEnlarge)));
 	if (fCompact) {
-		layout.Add(Label(meta)).Add(Paragraph(item.about), 0)
+		BString date("Last Updated   ");
+		date << item.updated;
+		layout.Add(Label(meta)).Add(Label(date)).Add(Paragraph(item.about), 0)
 			.Add(Label("What’s new", 1, true), 0).Add(Paragraph(item.releaseNote), 0)
 			.Add(gallery, 1);
 	} else {
@@ -333,7 +418,8 @@ void StoreWindow::Detail()
 			.AddGrid(B_USE_DEFAULT_SPACING, B_USE_HALF_ITEM_SPACING)
 				.Add(Label("Version"), 0, 0).Add(Label(item.version), 1, 0)
 				.Add(Label("Download"), 0, 1).Add(Label(item.size), 1, 1)
-				.Add(Label("System"), 0, 2).Add(Label("air/OS"), 1, 2).End()
+				.Add(Label("System"), 0, 2).Add(Label("air/OS"), 1, 2)
+				.Add(Label("Last Updated"), 0, 3).Add(Label(item.updated), 1, 3).End()
 			.AddGlue();
 		layout.AddGroup(B_HORIZONTAL, B_USE_WINDOW_SPACING)
 			.Add(gallery, 2.2f).Add(new BSeparatorView(B_VERTICAL), 0).Add(info, 1);
@@ -415,9 +501,20 @@ void StoreWindow::MessageReceived(BMessage* message)
 		case kBack: GoBack(); break;
 		case kGo: if (value >= 0 && value < 3) Navigate(static_cast<Section>(value)); break;
 		case kFind: Navigate(Browse); fSearch->MakeFocus(); fSearch->TextView()->SelectAll(); break;
-		case kFilter: Populate(Browse); break;
+		case kCategory: {
+			int32 selected = fCategories->CurrentSelection();
+			if (selected < 0 || selected >= static_cast<int>(Category::Count)) break;
+			fCategory = static_cast<Category>(selected);
+			fBrowseHeading->SetText(selected == 0 ? "Browse apps" : kCategories[selected]);
+			Populate(Browse, true);
+			break;
+		}
+		case kFilter: Populate(Browse, true); break;
 		case kShot: if (fDetailApp >= 0) SetShot(fShot + value); break;
-		case kEnlarge: if (fDetailApp >= 0) ShowGallery(fArt, fDetailApp, fShot, Frame()); break;
+		case kEnlarge: if (fDetailApp >= 0) ShowGallery(fDetailApp, fShot, this); break;
+		case kGalleryClosed:
+			if (value == fDetailApp && value >= 0) SetShot(message->GetInt32("shot", 0));
+			break;
 		case kStart: if (value >= 0 && value < kAppCount) Transfer(value); break;
 		case kCancel: if (fTransfer >= 0 && fStep < 20) StopTransfer(false); break;
 		case kTick:
@@ -427,9 +524,11 @@ void StoreWindow::MessageReceived(BMessage* message)
 			break;
 		case kReset:
 			if (fTransfer >= 0) StopTransfer(false);
-			fState[0] = Available;
+			std::fill_n(fState, kAppCount, Available);
 			fState[1] = Older;
+			fCategories->Select(0);
 			fSearch->SetText("");
+			fResults[Browse]->ScrollTo(0, 0);
 			fNotice->SetText("Preview catalog · Installs are simulated");
 			Navigate(Browse);
 			Refresh();
@@ -442,11 +541,26 @@ void StoreWindow::MessageReceived(BMessage* message)
 	}
 }
 
+StoreWindow::~StoreWindow()
+{
+	while (BListItem* item = fCategories->RemoveItem(int32(0))) delete item;
+}
+
+void StoreWindow::DispatchMessage(BMessage* message, BHandler* target)
+{
+	bool tab = message->what == B_KEY_DOWN && message->GetString("bytes", "")[0] == B_TAB;
+	BWindow::DispatchMessage(message, target);
+	if (tab && fDetailApp < 0 && fTabs->Selection() >= 0)
+		fResults[fTabs->Selection()]->RevealFocus(CurrentFocus());
+}
+
 void StoreWindow::FrameResized(float width, float height)
 {
 	BWindow::FrameResized(width, height);
 	bool compact = width < Unit() * 50;
-	if (compact != fCompact) {
+	int columns = CatalogColumns(width);
+	if (compact != fCompact || columns != fColumns) {
+		fColumns = columns;
 		fCompact = compact;
 		PostMessage(kReflow);
 	}

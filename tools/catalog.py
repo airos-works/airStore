@@ -38,11 +38,11 @@ def validate_build(build, app, arch):
     key = app["id"]
     require("any" not in build or (app["hidden"] and build["any"] is True), key)
     require(set(build) - {"any"} == {"version", "sha256", "bytes", "requires", "release"}
-            and re.fullmatch(VERSION, build["version"])
+            and re.fullmatch(VERSION, build["version"]) and len(build["version"]) <= 128
             and re.fullmatch("[0-9a-f]{64}", build["sha256"])
             and type(build["bytes"]) is int and 0 < build["bytes"] < 2**31
             and re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_.-]*", build["release"])
-            and isinstance(build["requires"], list)
+            and len(build["release"]) <= 128 and isinstance(build["requires"], list)
             and len(set(build["requires"])) == len(build["requires"]), f"{key}: {arch}")
 
 
@@ -53,7 +53,7 @@ def validate(data):
     seen = {}
     for app in apps:
         key = app["id"]
-        require(re.fullmatch(ID, key) and key not in seen, f"invalid or duplicate id {key}")
+        require(re.fullmatch(ID, key) and len(key) <= 128 and key not in seen, f"invalid or duplicate id {key}")
         seen[key] = app
         if app.get("hidden") is True:
             require(set(app) == {"id", "hidden", "builds"}, key)
@@ -64,6 +64,8 @@ def validate(data):
             validate_build(build, app, arch)
 
     for arch in ARCHES:
+        require(any(arch in app["builds"] and not app["hidden"] for app in seen.values()),
+                f"{arch}: no visible apps")
         done = set()
 
         def visit(key, path):
@@ -118,6 +120,7 @@ def main():
                 arch = args.arch
                 info["any"] = True
             build = apps[key]["builds"].setdefault(arch, {"requires": []})
+            build.pop("any", None)
             build.update(info, release=args.release)
     apps = validate(data)
     encoded = json.dumps(data, ensure_ascii=False, indent=2) + "\n"

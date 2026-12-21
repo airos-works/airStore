@@ -1,14 +1,35 @@
 # airStore
 
-A native air/OS store prototype with an offline catalog. Build on air/OS with `make`, then launch `./airStore`. The executable includes the application icons, thumbnails and screenshot galleries.
+airStore browses, installs, updates and removes approved HPKGs on air/OS. Get the [airStore package for your architecture](https://github.com/airos-works/airStore/releases/latest) or open **Applications → airStore** on a current image that includes it.
 
-Use the category sidebar to browse all eleven apps, the ten-app Craft suite, or a smaller category. Search narrows the selected category. Open a card to see release notes, package size, the last update date and screenshots. **Enlarge…** opens the selected screenshot full screen on the current monitor. The arrow buttons and left and right keys navigate the full-screen gallery. Escape closes it.
+The launch catalog includes the ten Craft applications, MSGA, Aurora, Code – OSS (the open source build of VS Code), GitHub Desktop, pgAdmin 4, airCase, Weather, Signal, Proton VPN and Proton Mail Bridge. The x86_64 catalog also includes airDroid and Telegram. Shared packages such as Aurora are installed alongside the apps that need them. Support packages such as Python are hidden from search.
 
-The preview starts with DeckCraft available to install and an older build of MSGA installed. Downloads can be canceled before installation begins. The Installed and Updates tabs reflect the simulated package state for the current session. Choose **Store → Reset preview** to replay the examples.
+## Using the store
 
-## Catalog sources
+The store loads an embedded snapshot, checks [catalog.json](catalog.json) on this repository’s main branch over HTTPS and reads active packages from the system and home locations. **Store → Refresh catalog** rechecks both. If GitHub is unreachable or returns unusable data, the current catalog remains visible. Installation needs a working network, a correct system clock and enough space for staging and package activation.
 
-The Craft app icons and gallery images come from the corresponding air/OS project checkouts. Their documentation screenshots are included at reduced sizes. PdfCraft uses two captures from air/OS port validation. Credit for the original Craft apps goes to their respective contributors and the ArtCraft team. Package sizes are for the x86_64 packages on the review machine. **Last Updated** uses the local source history date for the listed package revision.
+Search within a category or use the Installed and Updates tabs. View details for the publisher, version, package size, notes and, where available, screenshots. The listed download size covers the app itself. Dependencies can add downloads. Open an installed app’s details to remove it. After installation, launch applications from their Deskbar entries. Aurora is a runtime with a command-line entry point.
+
+Downloads are cancelable until the native package transaction starts. airStore checks the expected byte count, SHA-256 and embedded HPKG identity before handing local files to the same package solver and daemon as pkgman. The solver can request additional dependencies from configured system repositories. A change that would remove an unrelated package is refused. Shared dependencies can remain installed after removal.
+
+## Building
+
+On air/OS, use `make` with the matching development headers (including private Package Kit headers), libcurl, OpenSSL and the resource tools. For an air/OS cross SDK on Linux, use the commands below. Set `AIROS_SDK` and `AIROS_DEPS` to override the defaults under `/data1/airos`.
+
+```sh
+tools/build-cross.sh x86_64
+tools/build-cross.sh arm64
+```
+
+Each build produces an executable and a Deskbar-ready HPKG in `build/<arch>/`. The [image pipeline](https://github.com/airos-works/airos-ci) pins the client source in `apps/core.lock.json`. Catalog changes reach existing clients on refresh. A new client pin updates the fallback snapshot and embedded art.
+
+## Publishing and review
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the third-party submission, review and publishing process. A merge to main changes the live catalog. Trust rests on control of this repository, GitHub HTTPS and review of the exact artifacts. SHA-256 detects mismatched package bytes. The catalog has no separate signing key. Packages run with the normal privileges of native software.
+
+## Assets
+
+The Craft icons and screenshots come from the corresponding air/OS project checkouts. Credit for the original Craft apps goes to their respective contributors and the ArtCraft team. The remaining app icons are from the ports or their installed packages. The Weather illustration is by Bas Milius under the [MIT license](assets/weather-LICENSE).
 
 | App | Gallery source |
 | --- | --- |

@@ -1,73 +1,221 @@
 #include "Catalog.h"
+
+#include <Application.h>
+#include <IconUtils.h>
+#include <Json.h>
+#include <JsonMessageWriter.h>
+#include <Resources.h>
 #include <TranslationUtils.h>
+#include <package/PackageVersion.h>
+#include <cmath>
+#include <cstring>
 
+#if defined(__x86_64__)
+const char* const kArch = "x86_64";
+#elif defined(__aarch64__)
+const char* const kArch = "arm64";
+#else
+#error No airStore package catalog for this architecture
+#endif
+
+Catalog kCatalog;
 const char* const kCategories[] = {
-	"All apps", "Craft suite", "Documents", "Design & photo", "Video", "Communication"
+	"All apps", "Craft suite", "Documents", "Design & photo", "Video", "Communication",
+	"Developer", "Utilities"
 };
 
-const Listing kCatalog[] = {
-	{"DeckCraft", "Presentations", Category::Documents, 0xeaa36e, "Design and present slide decks.",
-	 "Build a presentation with themes, charts and speaker notes. Open a PowerPoint file, rearrange slides, then present in full screen.",
-	 "Phone and tablet layouts add touch controls for editing and presenting slides.",
-	 "0.15.0", "23.4 MiB", "3 Dec 2026", {"Slide editor", "Slide sorter", "Charts in dark mode"}},
-	{"MSGA", "Communication", Category::Communication, 0xa59ad6, "Slack channels, threads and messages.",
-	 "Follow channels, reply in threads and keep direct messages close. Switch between workspaces in the same window.",
-	 "Paste images from the system clipboard into a conversation. MSGA now lets air/OS shut down or restart while it is open.",
-	 "43 · build 14", "2.2 MiB", "10 Nov 2026", {"Channel and thread", "Shared media", "Direct messages"}},
-	{"FigCraft", "Interface design", Category::Design, 0xda90a8, "Design interfaces and link prototypes.",
-	 "Lay out screens, reuse components and connect frames to build an interactive prototype.",
-	 "Edit designs with the touch layout on phones and tablets.", "0.18.1", "100.7 MiB", "3 Dec 2026",
-	 {"Design canvas", "Component library", "Prototype links"}},
-	{"WordCraft", "Word processing", Category::Documents, 0x7ba8dc, "Write, format and review documents.",
-	 "Compose documents with styles and page layouts. Use review tools and work with Word files.",
-	 "The air/OS mobile layout adapts document editing to touch.", "0.15.0", "33.2 MiB", "3 Dec 2026",
-	 {"Document editor", "Review tools", "Page layout"}},
-	{"FilmCraft", "Video editing", Category::Video, 0xaa91c9, "Cut and arrange video on a timeline.",
-	 "Assemble clips, adjust color and animate properties with keyframes in a non-linear video editor.",
-	 "The mobile layout brings timeline editing to touch screens.", "0.17.0", "52.7 MiB", "3 Dec 2026",
-	 {"Timeline editor", "Video scopes", "Keyframes"}},
-	{"PhotoCraft", "Image editing", Category::Design, 0x6fbab2, "Edit images with layers and masks.",
-	 "Combine images in layers, refine masks and apply adjustments while keeping the original layers editable.",
-	 "The mobile workspace adapts the canvas and tools for touch.", "0.20.1", "65.9 MiB", "3 Dec 2026",
-	 {"Image editor", "Layer masks", "Adjustments"}},
-	{"GridCraft", "Spreadsheets", Category::Documents, 0x88bb88, "Calculate, chart and explore data.",
-	 "Organize data in worksheets, write formulas and summarize tables. Open and save Excel workbooks.",
-	 "The touch layout provides a compact workspace for spreadsheets.", "0.16.0", "18.5 MiB", "3 Dec 2026",
-	 {"Sales workbook", "Budget worksheet", "Pivot table"}},
-	{"LightCraft", "Photography", Category::Design, 0x74b4c3, "Organize and develop RAW photos.",
-	 "Browse a photo library and adjust tone, color and crops with a non-destructive development workflow.",
-	 "Browse and develop photos in the new mobile layout.", "0.18.0", "56.3 MiB", "3 Dec 2026",
-	 {"Develop workspace", "Crop tools", "Presets and mixer"}},
-	{"EffectCraft", "Motion graphics", Category::Video, 0xd796a1, "Composite layers and animate effects.",
-	 "Build compositions from layers, shape motion curves in the graph editor and queue renders.",
-	 "Use the touch layout to work with compositions on mobile air/OS.", "0.21.0", "36.1 MiB", "3 Dec 2026",
-	 {"Composition", "Graph editor", "Render queue"}},
-	{"PdfCraft", "PDF editing", Category::Documents, 0xe6a18d, "Read, annotate and organize PDFs.",
-	 "Navigate pages, review annotations and fill forms in a PDF workspace.",
-	 "The touch layout adapts the document tools for phones and tablets.", "0.18.0", "42.9 MiB", "3 Dec 2026",
-	 {"Document viewer", "Forms panel", nullptr}},
-	{"VectorCraft", "Illustration", Category::Design, 0xd5b273, "Draw and refine vector artwork.",
-	 "Create illustrations from paths and shapes, refine Bézier curves and add precise dimensions.",
-	 "Draw and edit in the mobile workspace on air/OS.", "0.21.0", "74.9 MiB", "3 Dec 2026",
-	 {"Illustration canvas", "Bézier curves", "Dimensions"}}
+namespace {
+// Embedded galleries are keyed by package ID. Reordering a feed never reassigns art.
+struct Gallery {
+	const char* id;
+	const char* captions[3];
 };
+const Gallery galleries[] = {
+	{"", {}},
+	{"deckcraft", {"Slide editor", "Slide sorter", "Charts in dark mode"}},
+	{"msga", {"Channel and thread", "Shared media", "Direct messages"}},
+	{"figcraft", {"Design canvas", "Component library", "Prototype links"}},
+	{"wordcraft", {"Document editor", "Review tools", "Page layout"}},
+	{"filmcraft", {"Timeline editor", "Video scopes", "Keyframes"}},
+	{"photocraft", {"Image editor", "Layer masks", "Adjustments"}},
+	{"gridcraft", {"Sales workbook", "Budget worksheet", "Pivot table"}},
+	{"lightcraft", {"Develop workspace", "Crop tools", "Presets and mixer"}},
+	{"effectcraft", {"Composition", "Graph editor", "Render queue"}},
+	{"pdfcraft", {"Document viewer", "Forms panel", nullptr}},
+	{"vectorcraft", {"Illustration canvas", "Bézier curves", "Dimensions"}}
+};
+
+bool Token(const BString& value, const char* extra)
+{
+	if (value.IsEmpty() || value.Length() > 128) return false;
+	for (int i = 0; i < value.Length(); i++) {
+		char c = value[i];
+		if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) continue;
+		if (!strchr(extra, c) || (i == 0 && strchr("_.+-", c))) return false;
+	}
+	return true;
+}
+
+bool Hex(const BString& value, int length)
+{
+	return value.Length() == length && strspn(value.String(), "0123456789abcdef") == size_t(length);
+}
+
+bool ReadListing(BMessage& app, BMessage& build, Listing& item)
+{
+	item.id = app.GetString("id", "");
+	item.name = app.GetString("name", "");
+	item.publisher = app.GetString("publisher", "");
+	item.category = app.GetString("category", "");
+	item.tagline = app.GetString("tagline", "");
+	item.about = app.GetString("about", "");
+	item.releaseNote = app.GetString("notes", "");
+	item.updated = app.GetString("updated", "");
+	item.craft = app.GetBool("craft", false);
+	item.hidden = app.GetBool("hidden", false);
+	BString accent(app.GetString("accent", ""));
+	item.architecture = build.GetBool("any", false) ? "any" : kArch;
+	if (item.hidden) {
+		item.name = item.id;
+		item.family = Category::Utilities;
+		accent = "000000";
+	}
+	item.version = build.GetString("version", "");
+	item.digest = build.GetString("sha256", "");
+	item.release = build.GetString("release", "");
+	double bytes = build.GetDouble("bytes", 0);
+	BString group(app.GetString("group", ""));
+	for (int c = int(Category::Documents); c < int(Category::Count); ++c)
+		if (group == kCategories[c]) item.family = Category(c);
+	if (!Token(item.id, "_.+") || !Token(item.release, "ABCDEFGHIJKLMNOPQRSTUVWXYZ_.-")
+		|| !Token(item.version, "ABCDEFGHIJKLMNOPQRSTUVWXYZ_.+~-")
+		|| !Hex(item.digest, 64) || !Hex(accent, 6) || item.family == Category::All
+		|| !(bytes > 0 && bytes <= INT32_MAX && floor(bytes) == bytes)
+		|| BPackageKit::BPackageVersion(item.version, false).InitCheck() != B_OK)
+		return false;
+	if (!item.hidden) {
+		for (const auto* field : {&item.name, &item.publisher, &item.category, &item.tagline,
+				&item.about, &item.releaseNote, &item.updated})
+			if (field->IsEmpty() || field->Length() > 2400) return false;
+	}
+	item.accent = strtoul(accent.String(), nullptr, 16);
+	item.bytes = int64(bytes);
+	item.size.SetToFormat("%.1f MiB", bytes / 1048576);
+	for (size_t i = 1; i < sizeof(galleries) / sizeof(Gallery); i++)
+		if (item.id == galleries[i].id) item.resource = i;
+	BMessage deps;
+	if (build.FindMessage("requires", &deps) != B_OK || deps.what != B_JSON_MESSAGE_WHAT_ARRAY)
+		return false;
+	for (int i = 0; i < deps.CountNames(B_ANY_TYPE); i++) {
+		BString index;
+		index << i;
+		BString dep(deps.GetString(index, ""));
+		if (!Token(dep, "_.+")) return false;
+		item.dependencies.push_back(dep);
+	}
+	return true;
+}
+
+bool Visit(const Catalog& apps, int index, std::vector<int>& states)
+{
+	if (index < 0 || states[index] == 1) return false;
+	if (states[index] == 2) return true;
+	states[index] = 1;
+	for (const auto& dep : apps[index].dependencies)
+		if (!Visit(apps, FindApp(apps, dep), states)) return false;
+	states[index] = 2;
+	return true;
+}
+}
+
+int FindApp(const Catalog& catalog, const BString& id)
+{
+	for (size_t i = 0; i < catalog.size(); i++)
+		if (catalog[i].id == id) return i;
+	return -1;
+}
+
+bool ParseCatalog(const char* data, size_t length, Catalog& result)
+{
+	BMessage root, apps;
+	if (!data || !length || length > kCatalogLimit
+		|| BJson::Parse(data, length, root) != B_OK || root.GetDouble("schema", 0) != 1
+		|| root.FindMessage("apps", &apps) != B_OK || apps.what != B_JSON_MESSAGE_WHAT_ARRAY
+		|| apps.CountNames(B_ANY_TYPE) > 500) return false;
+	Catalog next;
+	bool visible = false;
+	for (int i = 0; i < apps.CountNames(B_ANY_TYPE); i++) {
+		BString index;
+		index << i;
+		BMessage app, builds, build;
+		if (apps.FindMessage(index, &app) != B_OK || app.FindMessage("builds", &builds) != B_OK)
+			return false;
+		if (builds.FindMessage(kArch, &build) != B_OK) continue;
+		Listing item;
+		if (!ReadListing(app, build, item) || FindApp(next, item.id) >= 0) return false;
+		visible |= !item.hidden;
+		next.push_back(item);
+	}
+	std::vector<int> states(next.size());
+	for (size_t i = 0; i < next.size(); i++)
+		if (!Visit(next, i, states)) return false;
+	if (!visible) return false;
+	result.swap(next);
+	return true;
+}
+
+bool LoadCatalog()
+{
+	size_t length = 0;
+	auto* data = be_app->AppResources()->LoadResource('JSON', 1, &length);
+	return ParseCatalog(static_cast<const char*>(data), length, kCatalog);
+}
+
+BString Listing::AssetURL() const
+{
+	BString url("https://github.com/airos-works/airStore/releases/download/");
+	url << release << "/" << id << "-" << kArch << "-" << digest << ".hpkg";
+	return url;
+}
 
 bool Listing::InCategory(Category selected) const
 {
+	if (hidden) return false;
 	if (selected == Category::All) return true;
-	if (selected == Category::Craft) return family != Category::Communication;
+	if (selected == Category::Craft) return craft;
 	return family == selected;
 }
 
+int Listing::ShotCount() const { return resource ? (Caption(2) ? 3 : 2) : 0; }
+const char* Listing::Caption(int shot) const { return galleries[resource].captions[shot]; }
+
 void Artwork::Load()
 {
-	for (int app = 0; app < kAppCount; app++) {
-		icons[app].reset(BTranslationUtils::GetBitmap('PNG ', app + 1));
-		previews[app].reset(BTranslationUtils::GetBitmap('JPEG', 200 + app));
+	icons.clear();
+	previews.clear();
+	icons.resize(AppCount());
+	previews.resize(AppCount());
+	for (int app = 0; app < AppCount(); app++) {
+		const Listing& item = kCatalog[app];
+		if (item.hidden) continue;
+		if (item.resource) {
+			icons[app].reset(BTranslationUtils::GetBitmap('PNG ', item.resource));
+			previews[app].reset(BTranslationUtils::GetBitmap('JPEG', 199 + item.resource));
+			continue;
+		}
+		size_t size;
+		const auto* data = static_cast<const uint8*>(
+			be_app->AppResources()->LoadResource('VICN', item.id.String(), &size));
+		if (data) {
+			auto bitmap = std::make_unique<BBitmap>(BRect(0, 0, 191, 191), B_RGBA32);
+			if (bitmap->InitCheck() == B_OK && BIconUtils::GetVectorIcon(data, size, bitmap.get()) == B_OK)
+				icons[app] = std::move(bitmap);
+		} else if (item.id == "weather")
+			icons[app].reset(BTranslationUtils::GetBitmap('PNG ', 100));
 	}
 }
 
 std::unique_ptr<BBitmap> Artwork::LoadShot(int app, int shot)
 {
-	return std::unique_ptr<BBitmap>(BTranslationUtils::GetBitmap('JPEG', (app + 1) * 10 + shot));
+	return std::unique_ptr<BBitmap>(BTranslationUtils::GetBitmap('JPEG', kCatalog[app].resource * 10 + shot));
 }

@@ -106,7 +106,7 @@ CardLabel::CardLabel(const char* text, const BFont& font) : BStringView(text, te
 
 void CardLabel::Draw(BRect update)
 {
-	static_cast<AppCard*>(Parent())->Paint(this);
+	if (auto* card = dynamic_cast<AppCard*>(Parent())) card->Paint(this);
 	SetDrawingMode(B_OP_OVER);
 	SetHighUIColor(B_PANEL_TEXT_COLOR);
 	BStringView::Draw(update);
@@ -148,7 +148,12 @@ void Picture::Draw(BRect)
 	}
 	if (!fBitmap) {
 		SetHighUIColor(B_PANEL_TEXT_COLOR);
-		DrawString("Preview unavailable", BPoint(12, box.Height() / 2));
+		BFont font(be_bold_font);
+		font.SetSize(box.Height() * .46f);
+		SetFont(&font);
+		BString initial;
+		kCatalog[fApp].name.CopyCharsInto(initial, 0, 1);
+		DrawString(initial, BPoint((box.Width() - StringWidth(initial)) / 2, box.Height() * .67f));
 		return;
 	}
 	BRect src = fBitmap->Bounds();
@@ -168,6 +173,7 @@ void Picture::MouseDown(BPoint)
 	if (fClick) {
 		BMessage action(fClick);
 		action.AddInt32("app", fApp);
+		action.AddString("id", kCatalog[fApp].id);
 		Window()->PostMessage(&action);
 	}
 }
@@ -253,7 +259,7 @@ private:
 	{
 		fPicture->LoadShot(fShot);
 		BString caption;
-		caption.SetToFormat("%d of %d   ·   %s", fShot + 1, kCatalog[fApp].ShotCount(), kCatalog[fApp].captions[fShot]);
+		caption.SetToFormat("%d of %d   ·   %s", fShot + 1, kCatalog[fApp].ShotCount(), kCatalog[fApp].Caption(fShot));
 		fCaption->SetText(caption);
 		BSize size = fControls->GroupLayout()->PreferredSize();
 		fControls->ResizeTo(size.width, size.height);

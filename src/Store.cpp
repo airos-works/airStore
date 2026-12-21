@@ -1,7 +1,11 @@
 #include "Artwork.h"
 #include "ResultsViewport.h"
 
+#include "Packages.h"
+
+#include <Alert.h>
 #include <Application.h>
+#include <curl/curl.h>
 #include <Button.h>
 #include <CardLayout.h>
 #include <CardView.h>
@@ -12,7 +16,6 @@
 #include <StringItem.h>
 #include <MenuBar.h>
 #include <MenuItem.h>
-#include <MessageRunner.h>
 #include <Screen.h>
 #include <SeparatorView.h>
 #include <StatusBar.h>
@@ -27,17 +30,19 @@
 namespace {
 enum {
 	kDetails = 'dtls', kBack = 'back', kGo = 'goto', kFind = 'find',
-	kFilter = 'fltr', kStart = 'strt', kCancel = 'cncl', kTick = 'tick',
-	kReset = 'rset', kShot = 'shot', kEnlarge = 'zoom', kReflow = 'flow', kCategory = 'ctgy'
+	kFilter = 'fltr', kStart = 'strt', kCancel = 'cncl', kRemove = 'rmve',
+	kRefresh = 'rfsh', kShot = 'shot', kEnlarge = 'zoom', kReflow = 'flow', kCategory = 'ctgy'
 };
 enum Section { Browse, Updates, Installed };
-enum InstallState { Available, Older, Current };
+
 const char* const sections[] = {"Browse", "Updates", "Installed"};
 
 BMessage* Command(uint32 what, int value)
 {
 	BMessage* message = new BMessage(what);
 	message->AddInt32("app", value);
+	if (what == kStart || what == kRemove || what == kDetails)
+		message->AddString("id", kCatalog[value].id);
 	return message;
 }
 
@@ -95,7 +100,7 @@ public:
 
 class StoreWindow : public BWindow {
 public:
-	StoreWindow(const Artwork& artwork);
+	StoreWindow(Artwork& artwork);
 	~StoreWindow() override;
 	void MessageReceived(BMessage*) override;
 	void DispatchMessage(BMessage*, BHandler*) override;
@@ -111,13 +116,20 @@ private:
 	void Detail();
 	void GoBack();
 	void Navigate(Section section);
-	void Transfer(int app);
-	void StopTransfer(bool finished);
-	void UpdateProgress();
+	void Start(Operation op, int app = -1);
+	void Finish();
+	void Notice(const BString& text);
+	bool QuitRequested() override;
 	void SetShot(int shot);
 
-	const Artwork& fArt;
-	InstallState fState[kAppCount] = {Available, Older};
+	Artwork& fArt;
+	std::vector<InstalledApp> fState;
+	bool fScanned = false;
+	bool fGallery = false;
+	bool fDeferred = false;
+	bool fQuitting = false;
+	BMenuItem* fRefresh;
+	std::unique_ptr<PackageJob> fJob;
 	BTabView* fTabs;
 	BCardView* fPages;
 	ResultsViewport* fResults[3];
@@ -134,15 +146,11 @@ private:
 	BStringView* fCaption = nullptr;
 	int fDetailApp = -1;
 	int fShot = 0;
-	int fTransfer = -1;
-	int fStep = 0;
-	int32 fGeneration = 0;
-	std::unique_ptr<BMessageRunner> fTimer;
 	bool fCompact = false;
 	int fColumns = 2;
 };
 
-StoreWindow::StoreWindow(const Artwork& art)
+StoreWindow::StoreWindow(Artwork& art)
 	: BWindow(BRect(100, 100, 1099, 749), "airStore", B_TITLED_WINDOW,
 		B_AUTO_UPDATE_SIZE_LIMITS | B_QUIT_ON_WINDOW_CLOSE), fArt(art)
 {
@@ -150,7 +158,9 @@ StoreWindow::StoreWindow(const Artwork& art)
 	fCompact = Bounds().Width() < 50 * Unit();
 	auto* bar = new BMenuBar("Menu");
 	auto* store = new BMenu("Store");
-	store->AddItem(new BMenuItem("Reset preview", new BMessage(kReset)));
+	fState.resize(AppCount());
+	fRefresh = new BMenuItem("Refresh catalog", new BMessage(kRefresh), 'R');
+	store->AddItem(fRefresh);
 	store->AddSeparatorItem();
 	store->AddItem(new BMenuItem("Quit", new BMessage(B_QUIT_REQUESTED), 'Q'));
 	bar->AddItem(store);
@@ -214,7 +224,8 @@ StoreWindow::StoreWindow(const Artwork& art)
 	fDetail = new BGroupView("App details", B_VERTICAL);
 	fPages->CardLayout()->AddView(fTabs);
 	fPages->CardLayout()->AddView(fDetail);
-	fNotice = new BStringView("Store status", "Preview catalog · Installs are simulated");
+	fNotice = new BStringView("Store status", "Checking for updates…");
+	fNotice->SetExplicitMinSize(BSize(10 * Unit(), B_SIZE_UNSET));
 	fNotice->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 	fProgress = new BStatusBar("Transfer progress");
 	fProgress->SetExplicitMinSize(BSize(10 * Unit(), B_SIZE_UNSET));
@@ -234,6 +245,7 @@ StoreWindow::StoreWindow(const Artwork& art)
 	fTabs->Select(Browse);
 	fSearch->MakeFocus();
 	CenterOnScreen();
+	PostMessage(kRefresh);
 }
 
 BGroupView* StoreWindow::Identity(int app, float size, float title)
@@ -249,12 +261,13 @@ BGroupView* StoreWindow::Identity(int app, float size, float title)
 
 BButton* StoreWindow::Action(int app)
 {
-	const char* label = "Install";
-	if (app == fTransfer) label = fStep < 20 ? "Downloading…" : "Installing…";
-	else if (fState[app] == Older) label = "Update";
-	else if (fState[app] == Current) label = "Installed";
+	const auto& state = fState[app];
+	const bool installed = !state.version.IsEmpty();
+	const bool update = state.OlderThan(kCatalog[app]);
+	const char* label = !fScanned ? "Checking…" : update ? "Update" : installed ? "Installed" : "Install";
+	if (fJob && app == fJob->app) label = "Working…";
 	auto* button = new BButton("Package action", label, Command(kStart, app));
-	button->SetEnabled(fTransfer < 0 && fState[app] != Current);
+	button->SetEnabled(!fJob && fScanned && (!installed || update));
 	return button;
 }
 
@@ -273,7 +286,7 @@ BGroupView* StoreWindow::Card(int app)
 {
 	auto* card = new AppCard(app);
 	const Listing& item = kCatalog[app];
-	auto* image = new Picture("App preview", fArt.previews[app].get(), app, 13.5f * Unit(),
+	auto* image = new Picture("App preview", item.ShotCount() ? fArt.previews[app].get() : fArt.icons[app].get(), app, 13.5f * Unit(),
 		PictureMode::Preview, kDetails);
 	image->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, 13.5f * Unit()));
 	image->SetToolTip("View app details");
@@ -297,9 +310,9 @@ BGroupView* StoreWindow::Row(int app, Section section)
 		.Add(new BButton("View details", Command(kDetails, app))).Add(Action(app));
 	BString note;
 	if (section == Updates)
-		note.SetToFormat("Version 43 · build 13  →  build 14     ·     %s", kCatalog[app].size);
+		note << fState[app].version << "  →  " << kCatalog[app].version << "  ·  " << kCatalog[app].size;
 	else
-		note.SetToFormat("Installed version %s", fState[app] == Older ? "43 · build 13" : kCatalog[app].version);
+		note << "Installed version " << fState[app].version;
 	layout.Add(new CardLabel(kCatalog[app].tagline, *be_plain_font))
 		.Add(new CardLabel(note, *be_plain_font));
 	if (section == Updates) {
@@ -316,12 +329,13 @@ void StoreWindow::Populate(Section section, bool resetPosition)
 	auto* list = new BGroupView("App list", B_VERTICAL, B_USE_WINDOW_SPACING);
 	int count = 0;
 	BGroupView* row = nullptr;
-	for (int app = 0; app < kAppCount; app++) {
+	for (int app = 0; app < AppCount(); app++) {
 		const auto& entry = kCatalog[app];
+		if (entry.hidden) continue;
 		if (section == Browse) {
 			if (!entry.InCategory(fCategory)) continue;
 			BString keywords(entry.name);
-			keywords << " " << entry.category << " " << entry.tagline;
+			keywords << " " << entry.category << " " << entry.tagline << " " << entry.publisher << " " << entry.id << " " << entry.about;
 			if (*fSearch->Text() && keywords.IFindFirst(fSearch->Text()) < 0) continue;
 			if (count % fColumns == 0) {
 				row = new BGroupView("Catalog row", B_HORIZONTAL, B_USE_WINDOW_SPACING);
@@ -329,8 +343,8 @@ void StoreWindow::Populate(Section section, bool resetPosition)
 			}
 			row->GroupLayout()->AddView(Card(app));
 		} else {
-			if (section == Updates && fState[app] != Older) continue;
-			if (section == Installed && fState[app] == Available) continue;
+			if (section == Updates && !fState[app].OlderThan(entry)) continue;
+			if (section == Installed && fState[app].version.IsEmpty()) continue;
 			list->GroupLayout()->AddView(Row(app, section));
 		}
 		count++;
@@ -341,7 +355,8 @@ void StoreWindow::Populate(Section section, bool resetPosition)
 	}
 	if (!count) {
 		const char* empty[] = {"No apps match your search.", "Your apps are up to date.", "No apps installed."};
-		list->GroupLayout()->AddView(Label(empty[section], 1.12f));
+		list->GroupLayout()->AddView(Label(section != Browse && !fScanned
+			? (fJob ? "Checking installed apps…" : "Package status unavailable") : empty[section], 1.12f));
 	}
 	fResults[section]->SetContents(list, resetPosition);
 }
@@ -350,7 +365,10 @@ void StoreWindow::Refresh()
 {
 	for (Section section : {Browse, Updates, Installed}) Populate(section);
 	BString updates("Updates");
-	if (fState[1] == Older) updates << " (1)";
+	int count = 0;
+	for (int i = 0; i < AppCount(); ++i)
+		if (!kCatalog[i].hidden && fState[i].OlderThan(kCatalog[i])) ++count;
+	if (count) updates << " (" << count << ")";
 	fTabs->TabAt(Updates)->SetLabel(updates);
 	fTabs->Invalidate();
 	if (fDetailApp >= 0) Detail();
@@ -359,10 +377,11 @@ void StoreWindow::Refresh()
 void StoreWindow::SetShot(int index)
 {
 	int count = kCatalog[fDetailApp].ShotCount();
+	if (count == 0) return;
 	fShot = (index + count) % count;
 	fPreview->LoadShot(fShot);
 	BString caption;
-	caption.SetToFormat("%d of %d   ·   %s", fShot + 1, count, kCatalog[fDetailApp].captions[fShot]);
+	caption.SetToFormat("%d of %d   ·   %s", fShot + 1, count, kCatalog[fDetailApp].Caption(fShot));
 	fCaption->SetText(caption);
 }
 
@@ -374,11 +393,7 @@ void StoreWindow::Detail()
 	BString back("Back to ");
 	back << sections[fTabs->Selection()];
 	BString meta("Version ");
-	meta << item.version << "     ·     " << item.size << "     ·     air/OS";
-	fPreview = new Picture("Screenshot", nullptr, app, 8 * Unit(), PictureMode::Preview, kEnlarge);
-	fPreview->SetToolTip("Enlarge screenshot");
-	fCaption = new BStringView("Screenshot caption", "");
-	fCaption->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	meta << item.version << "     ·     " << item.size << "     ·     " << item.publisher;
 	auto* content = new BGroupView("Listing", B_VERTICAL);
 	fDetail->GroupLayout()->AddView(content);
 	auto layout = BLayoutBuilder::Group<>(content);
@@ -387,8 +402,41 @@ void StoreWindow::Detail()
 			.Add(new BButton(back.String(), new BMessage(kBack)))
 			.AddGlue().End()
 		.AddGroup(B_HORIZONTAL)
-			.Add(Identity(app, 4, 1.9f)).AddGlue().Add(Action(app)).End()
-		.Add(new BSeparatorView(B_HORIZONTAL), 0);
+			.Add(Identity(app, 4, 1.9f)).AddGlue().Add(Action(app)).End();
+	if (!fState[app].version.IsEmpty()) {
+		auto* remove = new BButton("Remove…", Command(kRemove, app));
+		remove->SetEnabled(!fJob && fScanned);
+		BString installed("Installed version ");
+		installed << fState[app].version;
+		layout.AddGroup(B_HORIZONTAL).Add(Label(installed))
+			.AddGlue().Add(remove).End();
+	}
+	layout.Add(new BSeparatorView(B_HORIZONTAL), 0);
+	if (!item.dependencies.empty()) {
+		BString deps("Requires");
+		int runtimes = 0;
+		for (const auto& id : item.dependencies) {
+			const auto& dependency = kCatalog[FindApp(kCatalog, id)];
+			if (dependency.hidden) ++runtimes;
+			else deps << "  " << dependency.name;
+		}
+		if (runtimes) deps << "  " << runtimes << (runtimes == 1 ? " support package" : " support packages");
+		layout.Add(Paragraph(deps), 0);
+	}
+	if (!item.ShotCount()) {
+		layout.Add(Paragraph(meta), 0)
+			.Add(Label("About", 1.1f, true), 0).Add(Paragraph(item.about), 0)
+			.Add(Label("What’s new", 1.1f, true), 0).Add(Paragraph(item.releaseNote), 0)
+			.AddGroup(B_HORIZONTAL).Add(Label("Last updated", 1, true))
+				.Add(Label(item.updated)).AddGlue().End().AddGlue();
+		fPages->CardLayout()->SetVisibleItem(int32(1));
+		fBackItem->SetEnabled(true);
+		return;
+	}
+	fPreview = new Picture("Screenshot", nullptr, app, 8 * Unit(), PictureMode::Preview, kEnlarge);
+	fPreview->SetToolTip("Enlarge screenshot");
+	fCaption = new BStringView("Screenshot caption", "");
+	fCaption->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 	auto* gallery = new BGroupView("Screenshots", B_VERTICAL, B_USE_HALF_ITEM_SPACING);
 	BLayoutBuilder::Group<>(gallery)
 		.Add(Label("Screenshots", 1.1f, true), 0)
@@ -418,7 +466,7 @@ void StoreWindow::Detail()
 			.AddGrid(B_USE_DEFAULT_SPACING, B_USE_HALF_ITEM_SPACING)
 				.Add(Label("Version"), 0, 0).Add(Label(item.version), 1, 0)
 				.Add(Label("Download"), 0, 1).Add(Label(item.size), 1, 1)
-				.Add(Label("System"), 0, 2).Add(Label("air/OS"), 1, 2)
+				.Add(Label("Publisher"), 0, 2).Add(Label(item.publisher), 1, 2)
 				.Add(Label("Last Updated"), 0, 3).Add(Label(item.updated), 1, 3).End()
 			.AddGlue();
 		layout.AddGroup(B_HORIZONTAL, B_USE_WINDOW_SPACING)
@@ -443,60 +491,88 @@ void StoreWindow::Navigate(Section section)
 	fTabs->Select(section);
 }
 
-void StoreWindow::UpdateProgress()
+void StoreWindow::Notice(const BString& text)
 {
-	const char* name = kCatalog[fTransfer].name;
-	BString notice;
-	if (fStep < 20)
-		notice.SetToFormat("Downloading %s · %d%%", name, fStep * 5);
-	else notice.SetToFormat("Installing %s…", name);
-	fNotice->SetText(notice);
-	fProgress->SetTo(fStep < 20 ? fStep * 5 : 100);
-	fCancel->SetEnabled(fStep < 20);
+	fNotice->SetText(text);
+	fNotice->SetToolTip(text);
 }
 
-void StoreWindow::Transfer(int app)
+void StoreWindow::Start(Operation op, int app)
 {
-	if (fTransfer >= 0 || fState[app] == Current) return;
-	fTransfer = app;
-	fStep = 0;
-	BMessage tick(kTick);
-	tick.AddInt32("generation", ++fGeneration);
-	fTimer = std::make_unique<BMessageRunner>(BMessenger(this), &tick, 350000);
-	if (fTimer->InitCheck() != B_OK) {
-		fTimer.reset();
-		fTransfer = -1;
-		fNotice->SetText("Could not start the preview. Try again.");
+	if (fJob || (op != Operation::Refresh && !fScanned)) return;
+	fJob = std::make_unique<PackageJob>(op, app, this);
+	if (!fJob->Start()) {
+		fJob.reset();
+		Notice("Could not start a package job.");
 		return;
 	}
-	fProgress->Show();
-	fCancel->Show();
-	UpdateProgress();
+	fRefresh->SetEnabled(false);
+	Notice(op == Operation::Refresh ? "Refreshing catalog…" :
+		op == Operation::Remove ? "Checking removal…" : "Checking dependencies…");
+	if (op == Operation::Install) {
+		fProgress->SetTo(0);
+		fProgress->Show();
+		fCancel->SetEnabled(true);
+		fCancel->Show();
+	}
 	Refresh();
 }
 
-void StoreWindow::StopTransfer(bool finished)
+void StoreWindow::Finish()
 {
-	fTimer.reset();
-	BString note(kCatalog[fTransfer].name);
-	if (finished) {
-		note << (fState[fTransfer] == Older ? " updated" : " installed");
-		fState[fTransfer] = Current;
-	} else note << " download canceled";
-	fTransfer = -1;
-	fProgress->Hide();
-	fCancel->Hide();
-	note << " · Preview catalog";
-	fNotice->SetText(note);
+	if (!fJob) return;
+	fJob->Join();
+	if (fGallery) { fDeferred = true; return; }
+	auto job = std::move(fJob);
+	if (job->refreshed) {
+		BString selected;
+		if (fDetailApp >= 0) selected = kCatalog[fDetailApp].id;
+		kCatalog.swap(job->catalog);
+		fArt.Load();
+		if (fDetailApp >= 0) {
+			fDetailApp = FindApp(kCatalog, selected);
+			if (fDetailApp < 0 || kCatalog[fDetailApp].hidden) GoBack();
+		}
+		for (int c = 0; c < int(Category::Count); c++) {
+			int count = 0;
+			for (const auto& entry : kCatalog) if (entry.InCategory(Category(c))) ++count;
+			BString label;
+			label.SetToFormat("%s (%d)", kCategories[c], count);
+			static_cast<CategoryItem*>(fCategories->ItemAt(c))->SetText(label);
+		}
+		fCategories->Invalidate();
+	}
+	fScanned = job->scanned;
+	fState = std::move(job->installed);
+	fState.resize(AppCount());
+	if (job->operation == Operation::Install) {
+		fProgress->Hide();
+		fCancel->Hide();
+	}
+	fRefresh->SetEnabled(true);
+	Notice(job->notice);
 	Refresh();
+	if (fQuitting) PostMessage(B_QUIT_REQUESTED);
+	else if (job->failed) (new BAlert("airStore", job->notice, "OK"))->Go(nullptr);
+}
+
+bool StoreWindow::QuitRequested()
+{
+	if (!fJob) return true;
+	fQuitting = true;
+	fJob->cancel = true;
+	Notice("Waiting for package operation to finish…");
+	return false;
 }
 
 void StoreWindow::MessageReceived(BMessage* message)
 {
 	int32 value = message->GetInt32("app", -1);
+	if (message->what == kStart || message->what == kRemove || message->what == kDetails)
+		value = FindApp(kCatalog, message->GetString("id", ""));
 	switch (message->what) {
 		case kDetails:
-			if (value >= 0 && value < kAppCount) { fDetailApp = value; fShot = 0; Detail(); }
+			if (value >= 0 && value < AppCount() && !kCatalog[value].hidden) { fDetailApp = value; fShot = 0; Detail(); }
 			break;
 		case kBack: GoBack(); break;
 		case kGo: if (value >= 0 && value < 3) Navigate(static_cast<Section>(value)); break;
@@ -511,28 +587,38 @@ void StoreWindow::MessageReceived(BMessage* message)
 		}
 		case kFilter: Populate(Browse, true); break;
 		case kShot: if (fDetailApp >= 0) SetShot(fShot + value); break;
-		case kEnlarge: if (fDetailApp >= 0) ShowGallery(fDetailApp, fShot, this); break;
+		case kEnlarge:
+			if (fDetailApp >= 0 && kCatalog[fDetailApp].ShotCount() && !fGallery) {
+				fGallery = true;
+				ShowGallery(fDetailApp, fShot, this);
+			}
+			break;
 		case kGalleryClosed:
+			fGallery = false;
 			if (value == fDetailApp && value >= 0) SetShot(message->GetInt32("shot", 0));
+			if (fDeferred) { fDeferred = false; Finish(); }
 			break;
-		case kStart: if (value >= 0 && value < kAppCount) Transfer(value); break;
-		case kCancel: if (fTransfer >= 0 && fStep < 20) StopTransfer(false); break;
-		case kTick:
-			if (fTransfer < 0 || message->GetInt32("generation", -1) != fGeneration) break;
-			if (++fStep >= 26) StopTransfer(true);
-			else { UpdateProgress(); if (fStep == 20) Refresh(); }
+		case kStart:
+		case kRemove:
+			if (value >= 0 && value < AppCount() && !kCatalog[value].hidden)
+				Start(message->what == kStart ? Operation::Install : Operation::Remove, value);
 			break;
-		case kReset:
-			if (fTransfer >= 0) StopTransfer(false);
-			std::fill_n(fState, kAppCount, Available);
-			fState[1] = Older;
-			fCategories->Select(0);
-			fSearch->SetText("");
-			fResults[Browse]->ScrollTo(0, 0);
-			fNotice->SetText("Preview catalog · Installs are simulated");
-			Navigate(Browse);
-			Refresh();
+		case kCancel:
+			if (fJob && fCancel->IsEnabled()) {
+				fJob->cancel = true;
+				Notice("Canceling download…");
+				fCancel->SetEnabled(false);
+			}
 			break;
+		case kProgress: {
+			int percent = message->GetInt32("percent", -1);
+			if (percent < 0) fCancel->SetEnabled(false);
+			fProgress->SetTo(percent < 0 ? 100 : percent);
+			Notice(message->GetString("text", ""));
+			break;
+		}
+		case kDone: Finish(); break;
+		case kRefresh: Start(Operation::Refresh); break;
 		case kReflow:
 			Populate(Browse);
 			if (fDetailApp >= 0) Detail();
@@ -543,6 +629,7 @@ void StoreWindow::MessageReceived(BMessage* message)
 
 StoreWindow::~StoreWindow()
 {
+	if (fJob) { fJob->cancel = true; fJob->Join(); }
 	while (BListItem* item = fCategories->RemoveItem(int32(0))) delete item;
 }
 
@@ -572,6 +659,11 @@ public:
 	StoreApp() : BApplication("application/x-vnd.airOS-airStore") {}
 	void ReadyToRun() override
 	{
+		if (!LoadCatalog()) {
+			(new BAlert("airStore", "The embedded catalog is invalid.", "Quit"))->Go();
+			PostMessage(B_QUIT_REQUESTED);
+			return;
+		}
 		fArt.Load();
 		(new StoreWindow(fArt))->Show();
 	}
@@ -581,7 +673,9 @@ private:
 
 int main()
 {
+	if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) return 1;
 	StoreApp app;
 	app.Run();
+	curl_global_cleanup();
 	return 0;
 }

@@ -45,6 +45,14 @@ class CatalogTest(unittest.TestCase):
         self.first["id"] = "foo/bar"
         self.reject()
 
+    def test_long_tag(self):
+        self.build["release"] = "v" * 129
+        self.reject()
+
+    def test_no_visible_apps(self):
+        self.data["apps"] = [dict(id="support", hidden=True, builds=self.first["builds"])]
+        self.reject()
+
     def test_architecture(self):
         self.first["builds"]["x86"] = self.build
         self.reject()

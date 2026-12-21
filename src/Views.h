@@ -129,10 +129,12 @@ private:
 
 
 // The buttons that act on an app: Install, Open, Update or Try again, a
-// progress bar with Stop while a job runs, and optionally Remove.
+// progress bar with Stop while a job runs, and optionally Remove. "stacked"
+// puts the bar above Stop instead of beside it, and goes without Remove.
 class ActionView : public BGroupView {
 public:
-								ActionView(const char* id, bool withRemove);
+								ActionView(const char* id, bool withRemove,
+									bool stacked = false);
 
 			void				Refresh();
 

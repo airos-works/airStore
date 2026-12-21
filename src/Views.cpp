@@ -12,6 +12,7 @@
 #include <GridLayout.h>
 #include <IconUtils.h>
 #include <LayoutBuilder.h>
+#include <LayoutUtils.h>
 #include <MenuItem.h>
 #include <MimeType.h>
 #include <PopUpMenu.h>
@@ -451,14 +452,16 @@ ProgressBar::Draw(BRect updateRect)
 BSize
 ProgressBar::MinSize()
 {
-	return BSize(4 * em(), roundf(em() * 0.75f));
+	return BLayoutUtils::ComposeSize(ExplicitMinSize(),
+		BSize(roundf(4 * em()), roundf(em() * 0.75f)));
 }
 
 
 BSize
 ProgressBar::MaxSize()
 {
-	return BSize(B_SIZE_UNLIMITED, roundf(em() * 0.75f));
+	return BLayoutUtils::ComposeSize(ExplicitMaxSize(),
+		BSize(B_SIZE_UNLIMITED, roundf(em() * 0.75f)));
 }
 
 
@@ -486,9 +489,9 @@ set_visible(BView* view, bool visible)
 }
 
 
-ActionView::ActionView(const char* id, bool withRemove)
+ActionView::ActionView(const char* id, bool withRemove, bool stacked)
 	:
-	BGroupView("actions", B_HORIZONTAL, B_USE_HALF_ITEM_SPACING),
+	BGroupView("actions", B_HORIZONTAL, 0),
 	fId(id),
 	fRemove(NULL)
 {
@@ -503,14 +506,16 @@ ActionView::ActionView(const char* id, bool withRemove)
 	}
 
 	// Keep the same width whatever the state, so rows don't jump about
-	// while a download runs.
+	// while a download runs: Stop takes the primary button's place, and the
+	// progress bar the place beside it, where Remove is otherwise. Stacked,
+	// the bar sits above Stop and leaves a narrow card's width to the text.
 	BString removing(B_TRANSLATE("Removing"));
 	removing << kEllipsis;
 	const char* labels[] = {
 		B_TRANSLATE("Install"), B_TRANSLATE("Open"), B_TRANSLATE("Update"),
 		B_TRANSLATE("Checking…"), B_TRANSLATE("Try again"), B_TRANSLATE("Installed"), removing.String()
 	};
-	float primaryWidth = 0;
+	float primaryWidth = fStop->PreferredSize().width;
 	for (const char* label : labels) {
 		fPrimary->SetLabel(label);
 		primaryWidth = std::max(primaryWidth, fPrimary->PreferredSize().width);
@@ -519,25 +524,35 @@ ActionView::ActionView(const char* id, bool withRemove)
 	fPrimary->SetExplicitMinSize(BSize(primaryWidth, B_SIZE_UNSET));
 	fPrimary->SetExplicitMaxSize(BSize(primaryWidth, B_SIZE_UNSET));
 
-	float spacing = be_control_look->DefaultItemSpacing() / 2;
-	float stopWidth = fStop->PreferredSize().width;
-	float barWidth = std::max(4 * em(), primaryWidth - stopWidth - spacing);
+	fStop->SetExplicitMinSize(BSize(primaryWidth, B_SIZE_UNSET));
+	fStop->SetExplicitMaxSize(BSize(primaryWidth, B_SIZE_UNSET));
+
+	float barWidth = stacked ? primaryWidth : roundf(4 * em());
+	if (fRemove != NULL)
+		barWidth = std::max(barWidth, fRemove->PreferredSize().width);
 	fBar->SetExplicitMinSize(BSize(barWidth, B_SIZE_UNSET));
 	fBar->SetExplicitMaxSize(BSize(barWidth, B_SIZE_UNSET));
 
-	float width = std::max(primaryWidth, barWidth + spacing + stopWidth);
+	// The glue sits outside the spaced group. Inside it, the glue would take
+	// one more spacing and push the last button out of the fixed width.
+	BGroupView* buttons = new BGroupView(stacked ? B_VERTICAL : B_HORIZONTAL,
+		B_USE_HALF_ITEM_SPACING);
 	if (fRemove != NULL)
-		width += spacing + fRemove->PreferredSize().width;
+		buttons->AddChild(fRemove);
+	buttons->AddChild(fPrimary);
+	buttons->AddChild(fBar);
+	buttons->AddChild(fStop);
+	GroupLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
+	GroupLayout()->AddView(buttons);
+
+	float width = primaryWidth;
+	if (!stacked) {
+		// A BSize width is one less than the pixels it covers.
+		width += barWidth + 1
+			+ BControlLook::ComposeSpacing(B_USE_HALF_ITEM_SPACING);
+	}
 	SetExplicitMinSize(BSize(width, B_SIZE_UNSET));
 	SetExplicitMaxSize(BSize(width, B_SIZE_UNSET));
-
-	BGroupLayout* layout = GroupLayout();
-	layout->AddItem(BSpaceLayoutItem::CreateGlue());
-	if (fRemove != NULL)
-		layout->AddView(fRemove);
-	layout->AddView(fPrimary);
-	layout->AddView(fBar);
-	layout->AddView(fStop);
 
 	fBar->Hide();
 	fStop->Hide();
@@ -837,7 +852,8 @@ AppTile::AppTile(const char* id, tile_style style)
 
 	float iconSize = roundf(em() * (style == kTileCard ? 3.5f : 3.0f));
 	fText = new TextBlock(this, id, style);
-	fAction = new ActionView(id, style == kTileInstalled);
+	fAction = new ActionView(id, style == kTileInstalled,
+		style == kTileCard);
 	fAction->SetExplicitAlignment(BAlignment(B_ALIGN_RIGHT,
 		B_ALIGN_VERTICAL_CENTER));
 

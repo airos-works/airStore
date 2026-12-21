@@ -1,3 +1,5 @@
 /airStore
 /airStore.new
 /airStore.rsrc
+/build/
+__pycache__/

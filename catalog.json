@@ -1,0 +1,692 @@
+{
+  "schema": 1,
+  "apps": [
+    {
+      "id": "deckcraft",
+      "name": "DeckCraft",
+      "publisher": "air/OS",
+      "group": "Documents",
+      "category": "Presentations",
+      "craft": true,
+      "hidden": false,
+      "accent": "eaa36e",
+      "tagline": "Design and present slide decks.",
+      "about": "Build a presentation with themes, charts and speaker notes. Open a PowerPoint file, rearrange slides, then present in full screen.",
+      "notes": "Phone and tablet layouts add touch controls for editing and presenting slides.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.15.0~airos1-9",
+          "bytes": 24579787,
+          "sha256": "ade3e31cdc3f7417f36a301f2c206fd2ac24a2c5b5e92cb3c71363d4da616558",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.15.0~airos1-9",
+          "bytes": 23147316,
+          "sha256": "664a09d0a748a136ff19469b6a72f42478782b02c0046a72e2ae76bef2f06290",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "msga",
+      "name": "MSGA",
+      "publisher": "air/OS",
+      "group": "Communication",
+      "category": "Communication",
+      "craft": false,
+      "hidden": false,
+      "accent": "a59ad6",
+      "tagline": "Slack channels, threads and messages.",
+      "about": "Follow channels, reply in threads and keep direct messages close. Switch between workspaces in the same window.",
+      "notes": "Paste images from the system clipboard into a conversation. MSGA now lets air/OS shut down or restart while it is open.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "43~airos1-20",
+          "bytes": 2287390,
+          "sha256": "850031c3c5735973f969cf93a082f86f0ec1f64cfe21584dbffc134dbab2a530",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "43~airos1-20",
+          "bytes": 2253770,
+          "sha256": "eea87d8035c139a74df4a9f939ca2e5d45c19a48484350fdde2495981012640c",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "figcraft",
+      "name": "FigCraft",
+      "publisher": "air/OS",
+      "group": "Design & photo",
+      "category": "Interface design",
+      "craft": true,
+      "hidden": false,
+      "accent": "da90a8",
+      "tagline": "Design interfaces and link prototypes.",
+      "about": "Lay out screens, reuse components and connect frames to build an interactive prototype.",
+      "notes": "Edit designs with the touch layout on phones and tablets.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.18.1~airos1-8",
+          "bytes": 105557751,
+          "sha256": "316061462d0a047bb54c73359febec0dfa161e2ad204289f5a6811eadd5caa99",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.18.1~airos1-8",
+          "bytes": 102138817,
+          "sha256": "7a2378ffe3f57bdd2a3dc13e343f29c4435827d2392d69e7e466f020056bc5f8",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "wordcraft",
+      "name": "WordCraft",
+      "publisher": "air/OS",
+      "group": "Documents",
+      "category": "Word processing",
+      "craft": true,
+      "hidden": false,
+      "accent": "7ba8dc",
+      "tagline": "Write, format and review documents.",
+      "about": "Compose documents with styles and page layouts. Use review tools and work with Word files.",
+      "notes": "The air/OS mobile layout adapts document editing to touch.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.15.0~airos1-11",
+          "bytes": 34839364,
+          "sha256": "d73e9382f092eacc9cdd401c38b6f1fd5d303769b39879f2f5dc3db7ff7a9163",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.15.0~airos1-11",
+          "bytes": 33070663,
+          "sha256": "ec70c0754ca92db271ccfd5e5e9be9a9c6400ef272602d8004080ca3403c6628",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "filmcraft",
+      "name": "FilmCraft",
+      "publisher": "air/OS",
+      "group": "Video",
+      "category": "Video editing",
+      "craft": true,
+      "hidden": false,
+      "accent": "aa91c9",
+      "tagline": "Cut and arrange video on a timeline.",
+      "about": "Assemble clips, adjust color and animate properties with keyframes in a non-linear video editor.",
+      "notes": "The mobile layout brings timeline editing to touch screens.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.17.0~airos1-9",
+          "bytes": 55307313,
+          "sha256": "a769371c2316a8e3e3801c76386c19e91d8ade6c1c0f55db590fbf4c138cd55f",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.17.0~airos1-9",
+          "bytes": 53734763,
+          "sha256": "33022b6466526fc912640ef85b3d95f499762850a75d29df3510bfd7970e28fc",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "photocraft",
+      "name": "PhotoCraft",
+      "publisher": "air/OS",
+      "group": "Design & photo",
+      "category": "Image editing",
+      "craft": true,
+      "hidden": false,
+      "accent": "6fbab2",
+      "tagline": "Edit images with layers and masks.",
+      "about": "Combine images in layers, refine masks and apply adjustments while keeping the original layers editable.",
+      "notes": "The mobile workspace adapts the canvas and tools for touch.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.20.1~airos1-14",
+          "bytes": 69129344,
+          "sha256": "30fb90c4bbe3a0e6920e23a8bea85fd592b867ef74abd185790b54b317cf0228",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.20.1~airos1-14",
+          "bytes": 66358439,
+          "sha256": "396ebb50c880738c836f506b4e5abbd4ed8f99e47fbd90f2cc332b9f7aaca065",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "gridcraft",
+      "name": "GridCraft",
+      "publisher": "air/OS",
+      "group": "Documents",
+      "category": "Spreadsheets",
+      "craft": true,
+      "hidden": false,
+      "accent": "88bb88",
+      "tagline": "Calculate, chart and explore data.",
+      "about": "Organize data in worksheets, write formulas and summarize tables. Open and save Excel workbooks.",
+      "notes": "The touch layout provides a compact workspace for spreadsheets.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.16.0~airos1-11",
+          "bytes": 19449434,
+          "sha256": "4220f0065c47d020d9e9616085a7c93b16f14823f9d13329d37dfbf64214119b",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.16.0~airos1-11",
+          "bytes": 18293338,
+          "sha256": "c39efb74c7741b5e8d333c04f5df8bf0b7e06906defd778a4ca254a212b3a07c",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "lightcraft",
+      "name": "LightCraft",
+      "publisher": "air/OS",
+      "group": "Design & photo",
+      "category": "Photography",
+      "craft": true,
+      "hidden": false,
+      "accent": "74b4c3",
+      "tagline": "Organize and develop RAW photos.",
+      "about": "Browse a photo library and adjust tone, color and crops with a non-destructive development workflow.",
+      "notes": "Browse and develop photos in the new mobile layout.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.18.0~airos1-10",
+          "bytes": 59110657,
+          "sha256": "d0564ad328fce87a6d5d5001d279078b8c994ab80a52a8d37ab419100ef2a996",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.18.0~airos1-10",
+          "bytes": 57049512,
+          "sha256": "4bc1371149f3c7008f6df9f21e67db04c9f47f97bd1a3df4a32bb5e6ef07c7be",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "effectcraft",
+      "name": "EffectCraft",
+      "publisher": "air/OS",
+      "group": "Video",
+      "category": "Motion graphics",
+      "craft": true,
+      "hidden": false,
+      "accent": "d796a1",
+      "tagline": "Composite layers and animate effects.",
+      "about": "Build compositions from layers, shape motion curves in the graph editor and queue renders.",
+      "notes": "Use the touch layout to work with compositions on mobile air/OS.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.21.0~airos1-8",
+          "bytes": 37886862,
+          "sha256": "5314b1f2519d884f7f6495014949ca3e0084eaae0fcf29ca36f302c89dce4e46",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.21.0~airos1-8",
+          "bytes": 35538059,
+          "sha256": "c8902586f7a3012947dcdbab8dc7cdebccb4e23c0e013694dd961430d2937e10",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "pdfcraft",
+      "name": "PdfCraft",
+      "publisher": "air/OS",
+      "group": "Documents",
+      "category": "PDF editing",
+      "craft": true,
+      "hidden": false,
+      "accent": "e6a18d",
+      "tagline": "Read, annotate and organize PDFs.",
+      "about": "Navigate pages, review annotations and fill forms in a PDF workspace.",
+      "notes": "The touch layout adapts the document tools for phones and tablets.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.18.0~airos1-9",
+          "bytes": 45015969,
+          "sha256": "aab0ce4d51f9d28f3ff2f9ba0cbb0503204e0a71ce621ed87e6ea7e387390067",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.18.0~airos1-9",
+          "bytes": 41690146,
+          "sha256": "38c5a74655dbd98ad842acf1302c85e6d9f77cb7f435b4023869ea11b0d0b303",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "vectorcraft",
+      "name": "VectorCraft",
+      "publisher": "air/OS",
+      "group": "Design & photo",
+      "category": "Illustration",
+      "craft": true,
+      "hidden": false,
+      "accent": "d5b273",
+      "tagline": "Draw and refine vector artwork.",
+      "about": "Create illustrations from paths and shapes, refine Bézier curves and add precise dimensions.",
+      "notes": "Draw and edit in the mobile workspace on air/OS.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.21.0~airos1-10",
+          "bytes": 78503857,
+          "sha256": "511c371289e8650936d19d274fa1f02da399bb0239bf9def28f8dbbb326a840f",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.21.0~airos1-10",
+          "bytes": 75508088,
+          "sha256": "56f39f23ac718978090589533b41a0e7abe7e427854a01989d2681acb3169a74",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "publisher": "air/OS",
+      "group": "Developer",
+      "category": "App runtime",
+      "craft": false,
+      "hidden": false,
+      "accent": "f3bb80",
+      "tagline": "Run desktop apps built with web technologies.",
+      "about": "Aurora runs desktop applications using Summit’s web engine and Node.js. Other apps in airStore can install it automatically.",
+      "notes": "Provides the shared runtime for Code – OSS, GitHub Desktop, Signal and pgAdmin.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.4.0-3",
+          "bytes": 422576,
+          "sha256": "76db8a168587f780a931744ea88758f138403c9eae97fe40c8fd3997f380aef9",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.4.0-3",
+          "bytes": 408105,
+          "sha256": "0d8c3e3799b0f2da181443ff6a1568e9bd7b3b70243d5d87a87b8cbe159b88b9",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "pgadmin4",
+      "name": "pgAdmin 4",
+      "publisher": "air/OS",
+      "group": "Developer",
+      "category": "Databases",
+      "craft": false,
+      "hidden": false,
+      "accent": "92b4cd",
+      "tagline": "Manage PostgreSQL servers and databases.",
+      "about": "Browse tables, write queries and inspect PostgreSQL servers from a desktop workspace.",
+      "notes": "Uses Aurora and a private Python environment. Requires PostgreSQL client tools.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "9.18-6",
+          "bytes": 183168822,
+          "sha256": "91732f6df15630f8d676bb1d7aedd19c20425219d96e33b4b90da700a46524ab",
+          "release": "packages-20261221",
+          "requires": [
+            "aurora"
+          ]
+        },
+        "arm64": {
+          "version": "9.18-6",
+          "bytes": 182861589,
+          "sha256": "c4ef1fbc92cd6872377cef90d3b3585d4ca8543992e055c70c183edc00842244",
+          "release": "packages-20261221",
+          "requires": [
+            "aurora"
+          ]
+        }
+      }
+    },
+    {
+      "id": "code_oss",
+      "name": "Code – OSS",
+      "publisher": "air/OS",
+      "group": "Developer",
+      "category": "Code editor",
+      "craft": false,
+      "hidden": false,
+      "accent": "80bdef",
+      "tagline": "Edit code in the open source build of VS Code.",
+      "about": "Navigate projects, edit source files and work with Git in the Visual Studio Code open source distribution.",
+      "notes": "Uses Aurora, Node.js and the system Git tools.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "1.142.0-4",
+          "bytes": 87568909,
+          "sha256": "249dfed4c587bc6d7e443b6fab704ab0be47615e1ee895a09f98057a8bb63cc8",
+          "release": "packages-20261221",
+          "requires": [
+            "aurora"
+          ]
+        },
+        "arm64": {
+          "version": "1.142.0-4",
+          "bytes": 87414788,
+          "sha256": "c19a29de0b2c544636ca1c001c160c00bacda793e5f7bc5d984fc05477d9ae6b",
+          "release": "packages-20261221",
+          "requires": [
+            "aurora"
+          ]
+        }
+      }
+    },
+    {
+      "id": "github_desktop",
+      "name": "GitHub Desktop",
+      "publisher": "air/OS",
+      "group": "Developer",
+      "category": "Version control",
+      "craft": false,
+      "hidden": false,
+      "accent": "b896d6",
+      "tagline": "Review changes and manage Git repositories.",
+      "about": "Clone repositories, compare changes, commit and switch branches in a graphical Git client.",
+      "notes": "Runs on Aurora and uses the system Git command.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "3.6.7-3",
+          "bytes": 5790331,
+          "sha256": "b052ef36624bad3df10521fdb48f76c7e17f3cf43b22e748d65c2b90b08f23ed",
+          "release": "packages-20261221",
+          "requires": [
+            "aurora"
+          ]
+        },
+        "arm64": {
+          "version": "3.6.7-3",
+          "bytes": 5788155,
+          "sha256": "66f371fa596c8b81feacc06b0402669fccba4e95da13a4ccd79587dff902c2c0",
+          "release": "packages-20261221",
+          "requires": [
+            "aurora"
+          ]
+        }
+      }
+    },
+    {
+      "id": "airdroid",
+      "name": "airDroid",
+      "publisher": "air/OS",
+      "group": "Utilities",
+      "category": "Android apps",
+      "craft": false,
+      "hidden": false,
+      "accent": "97cc9d",
+      "tagline": "Run Android applications in a virtual machine.",
+      "about": "Run Android apps with hardware virtualization on supported x86_64 systems. The first launch downloads an Android system image of about 1 GB.",
+      "notes": "Requires NVMM and hardware virtualization.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.1.0-213",
+          "bytes": 29133403,
+          "sha256": "9b909d7320b53f6d845ad56cec3ffe36e88a41dbee8a19c76779ea12f147cb57",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "aircase",
+      "name": "airCase",
+      "publisher": "air/OS",
+      "group": "Utilities",
+      "category": "Collections",
+      "craft": false,
+      "hidden": false,
+      "accent": "e1ac81",
+      "tagline": "Catalog your music and books.",
+      "about": "Scan barcodes and browse your records, tapes, CDs, MiniDiscs and books on virtual shelves.",
+      "notes": "Add personal notes, ratings and condition to your collection.",
+      "updated": "2026-12-20",
+      "builds": {
+        "x86_64": {
+          "version": "1.0.0-7",
+          "bytes": 674227,
+          "sha256": "e9fcc4c913df317e49b559645ec738ae4ff5d4a4ee94adbf5647f8ae5d518f78",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "1.0.0-7",
+          "bytes": 620458,
+          "sha256": "5e1841ea16078d058e3b314a1e2caeda01c9a5136211772f5aaea8f689ec8380",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "telegram_airos",
+      "name": "Telegram",
+      "publisher": "air/OS",
+      "group": "Communication",
+      "category": "Messaging",
+      "craft": false,
+      "hidden": false,
+      "accent": "82c8eb",
+      "tagline": "Chat and share files on Telegram.",
+      "about": "Use Telegram Desktop with native notifications and Deskbar integration.",
+      "notes": "The air/OS port supports x86_64.",
+      "updated": "2026-11-13",
+      "builds": {
+        "x86_64": {
+          "version": "7.1.3~airos1-2",
+          "bytes": 61267721,
+          "sha256": "89ebfe1928c994c5ade44bd99192f0f046f823da31b33a98cd0bba70f6fa6f14",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "weather",
+      "name": "Weather",
+      "publisher": "air/OS",
+      "group": "Utilities",
+      "category": "Forecasts",
+      "craft": false,
+      "hidden": false,
+      "accent": "90cced",
+      "tagline": "Follow local conditions and forecasts.",
+      "about": "Save cities and browse hourly and daily forecasts. Approximate location is optional.",
+      "notes": "Uses Open-Meteo for personal, non-commercial use.",
+      "updated": "2026-12-08",
+      "builds": {
+        "x86_64": {
+          "version": "1.0.0~beta1-6",
+          "bytes": 2133072,
+          "sha256": "bd362c82dca8480507bf13a278cd688e787fb1cb2e125ee46278b806e71e9537",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "1.0.0~beta1-6",
+          "bytes": 2096960,
+          "sha256": "1b6bb824a7d081e7e58a1607b8b7af6691dcffe50a4cc649fc5bdaf042b13604",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "signal_desktop",
+      "name": "Signal",
+      "publisher": "air/OS",
+      "group": "Communication",
+      "category": "Messaging",
+      "craft": false,
+      "hidden": false,
+      "accent": "8daadf",
+      "tagline": "Send private messages from your desktop.",
+      "about": "Link Signal Desktop to your phone to send messages and share media.",
+      "notes": "This Aurora port supports messaging. Voice and video calls are unavailable.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "8.35.0-1",
+          "bytes": 25161450,
+          "sha256": "95d9a0d377dc2405bd9bf487c8a32ffccac6638d7742d08d05d5d125b8def0ec",
+          "release": "packages-20261221",
+          "requires": [
+            "aurora"
+          ]
+        },
+        "arm64": {
+          "version": "8.35.0-1",
+          "bytes": 24522783,
+          "sha256": "124ec5c0d37f7e7b99a46a087f2bdd50023d6152364fe7257d0d85e8ebd5c228",
+          "release": "packages-20261221",
+          "requires": [
+            "aurora"
+          ]
+        }
+      }
+    },
+    {
+      "id": "proton_vpn",
+      "name": "Proton VPN",
+      "publisher": "air/OS",
+      "group": "Utilities",
+      "category": "Networking",
+      "craft": false,
+      "hidden": false,
+      "accent": "aa98e0",
+      "tagline": "Connect to Proton VPN.",
+      "about": "Use the native air/OS client to manage a VPN connection with a Proton account.",
+      "notes": "This client is an alpha release.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "0.1.0~alpha-11",
+          "bytes": 2354870,
+          "sha256": "c2d7e48721af29156e7137cf142f97b8bb20fe26e9a1f6d2077ba162f4d599b8",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.1.0~alpha-11",
+          "bytes": 4766709,
+          "sha256": "35ff9718df96507342a370cc665e0e0395d64b6fefcd62a5d9c6aa474967ffef",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "proton_bridge",
+      "name": "Proton Mail Bridge",
+      "publisher": "air/OS",
+      "group": "Communication",
+      "category": "Email",
+      "craft": false,
+      "hidden": false,
+      "accent": "ab97d4",
+      "tagline": "Connect desktop email clients to Proton Mail.",
+      "about": "Use Proton Mail from a desktop mail client with local IMAP and SMTP connections.",
+      "notes": "The standalone Bridge runs alongside the mail client.",
+      "updated": "2026-12-21",
+      "builds": {
+        "x86_64": {
+          "version": "3.27.1~airos1793738554-1",
+          "bytes": 18086072,
+          "sha256": "8988b8111f087814a0ef3c075f5a74b977106bbabdf205b61b07a06697ba417a",
+          "release": "packages-20261221",
+          "requires": []
+        },
+        "arm64": {
+          "version": "3.27.1~airos1793738554-1",
+          "bytes": 45402826,
+          "sha256": "a0524709993e4e63d1cb7884cf46e989135154c3d62548a6b38174fb87479bca",
+          "release": "packages-20261221",
+          "requires": [
+            "qsystray"
+          ]
+        }
+      }
+    },
+    {
+      "id": "qsystray",
+      "name": "QSystray",
+      "publisher": "air/OS",
+      "group": "Utilities",
+      "category": "Tray support",
+      "craft": false,
+      "hidden": true,
+      "accent": "918ace",
+      "tagline": "Tray integration for Qt apps.",
+      "about": "Deskbar integration for Qt applications.",
+      "notes": "Required by Proton Mail Bridge on arm64.",
+      "updated": "2026-12-21",
+      "builds": {
+        "arm64": {
+          "version": "5.15.2.14-1",
+          "bytes": 33003,
+          "sha256": "53fa07ba63454d7829cce40e1ec9cf50504d0b962478191fd42ddbe8063933b9",
+          "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    }
+  ]
+}

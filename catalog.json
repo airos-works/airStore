@@ -12,21 +12,21 @@
       "accent": "eaa36e",
       "tagline": "Design and present slide decks.",
       "about": "Build a presentation with themes, charts and speaker notes. Open a PowerPoint file, rearrange slides, then present in full screen.",
-      "notes": "Phone and tablet layouts add touch controls for editing and presenting slides.",
-      "updated": "2026-12-21",
+      "notes": "Updated slide editor and presentation tools with native file panels and printing.",
+      "updated": "2026-12-22",
       "builds": {
         "x86_64": {
-          "version": "0.15.0~airos1-9",
-          "bytes": 24579787,
-          "sha256": "ade3e31cdc3f7417f36a301f2c206fd2ac24a2c5b5e92cb3c71363d4da616558",
-          "release": "packages-20261221",
+          "version": "0.20.0~airos1-1",
+          "bytes": 59991009,
+          "sha256": "441855b8f5b1b47360cacd50057ff6674a6d634699a1d2590d5e68849982d14f",
+          "release": "packages-20261222-craft",
           "requires": []
         },
         "arm64": {
-          "version": "0.15.0~airos1-9",
-          "bytes": 23147316,
-          "sha256": "664a09d0a748a136ff19469b6a72f42478782b02c0046a72e2ae76bef2f06290",
-          "release": "packages-20261221",
+          "version": "0.20.0~airos1-1",
+          "bytes": 56529956,
+          "sha256": "3dd7eb413c2e0d4890435e03ea948e4376beb8e6259a02c74adf526860735d35",
+          "release": "packages-20261222-craft",
           "requires": []
         }
       }
@@ -72,21 +72,21 @@
       "accent": "da90a8",
       "tagline": "Design interfaces and link prototypes.",
       "about": "Lay out screens, reuse components and connect frames to build an interactive prototype.",
-      "notes": "Edit designs with the touch layout on phones and tablets.",
-      "updated": "2026-12-21",
+      "notes": "The updated editor connects native air/OS windows and design review to the shared Craft UI. Includes figcraft-cli.",
+      "updated": "2026-12-22",
       "builds": {
         "x86_64": {
-          "version": "0.18.1~airos1-8",
-          "bytes": 105557751,
-          "sha256": "316061462d0a047bb54c73359febec0dfa161e2ad204289f5a6811eadd5caa99",
-          "release": "packages-20261221",
+          "version": "0.21.0~airos1-1",
+          "bytes": 147330289,
+          "sha256": "09572d964283e40f7dec7aaa2055901681d4ecb432e7a5faea0becdee5832494",
+          "release": "packages-20261222-craft",
           "requires": []
         },
         "arm64": {
-          "version": "0.18.1~airos1-8",
-          "bytes": 102138817,
-          "sha256": "7a2378ffe3f57bdd2a3dc13e343f29c4435827d2392d69e7e466f020056bc5f8",
-          "release": "packages-20261221",
+          "version": "0.21.0~airos1-1",
+          "bytes": 141700217,
+          "sha256": "98bba0793bafb45aa2f21eaee04b992a85bfc879ebb683325eb476c3368334c4",
+          "release": "packages-20261222-craft",
           "requires": []
         }
       }
@@ -102,21 +102,21 @@
       "accent": "7ba8dc",
       "tagline": "Write, format and review documents.",
       "about": "Compose documents with styles and page layouts. Use review tools and work with Word files.",
-      "notes": "The air/OS mobile layout adapts document editing to touch.",
-      "updated": "2026-12-21",
+      "notes": "Updated document editor with native clipboard and printing support. Existing window preferences carry over.",
+      "updated": "2026-12-22",
       "builds": {
         "x86_64": {
-          "version": "0.15.0~airos1-11",
-          "bytes": 34839364,
-          "sha256": "d73e9382f092eacc9cdd401c38b6f1fd5d303769b39879f2f5dc3db7ff7a9163",
-          "release": "packages-20261221",
+          "version": "0.21.0~airos1-1",
+          "bytes": 91323587,
+          "sha256": "cd394ef164ef2dff707bd8c480646fe757730b5727cef20166f23d1b4e0d55a2",
+          "release": "packages-20261222-craft",
           "requires": []
         },
         "arm64": {
-          "version": "0.15.0~airos1-11",
-          "bytes": 33070663,
-          "sha256": "ec70c0754ca92db271ccfd5e5e9be9a9c6400ef272602d8004080ca3403c6628",
-          "release": "packages-20261221",
+          "version": "0.21.0~airos1-1",
+          "bytes": 87119976,
+          "sha256": "b68f8757a4114d089cdd2c8456e457e45cb1ca7e1ef8951e38a0c7d3fca53bb7",
+          "release": "packages-20261222-craft",
           "requires": []
         }
       }
@@ -132,21 +132,21 @@
       "accent": "aa91c9",
       "tagline": "Cut and arrange video on a timeline.",
       "about": "Assemble clips, adjust color and animate properties with keyframes in a non-linear video editor.",
-      "notes": "The mobile layout brings timeline editing to touch screens.",
-      "updated": "2026-12-21",
+      "notes": "Updated video editor with native menus, Media Kit playback and recording, and touch controls for the timeline.",
+      "updated": "2026-12-22",
       "builds": {
         "x86_64": {
-          "version": "0.17.0~airos1-9",
-          "bytes": 55307313,
-          "sha256": "a769371c2316a8e3e3801c76386c19e91d8ade6c1c0f55db590fbf4c138cd55f",
-          "release": "packages-20261221",
+          "version": "0.21.1~airos1-1",
+          "bytes": 101657554,
+          "sha256": "ed8e4b3b4f583fb1806a7c003e8cd25e2c4f597148e0adbfda5d18c2de81479c",
+          "release": "packages-20261222-craft",
           "requires": []
         },
         "arm64": {
-          "version": "0.17.0~airos1-9",
-          "bytes": 53734763,
-          "sha256": "33022b6466526fc912640ef85b3d95f499762850a75d29df3510bfd7970e28fc",
-          "release": "packages-20261221",
+          "version": "0.21.1~airos1-1",
+          "bytes": 98141869,
+          "sha256": "877545d992b7f90607fa811cc909aba507f7aa2e615ce8e7c1d9ffb46182b7cc",
+          "release": "packages-20261222-craft",
           "requires": []
         }
       }
@@ -162,21 +162,21 @@
       "accent": "6fbab2",
       "tagline": "Edit images with layers and masks.",
       "about": "Combine images in layers, refine masks and apply adjustments while keeping the original layers editable.",
-      "notes": "The mobile workspace adapts the canvas and tools for touch.",
-      "updated": "2026-12-21",
+      "notes": "Updated image editor with native colour sampling, display profiles, tablet input and printing. Install VectorCraft to edit embedded vector artwork.",
+      "updated": "2026-12-22",
       "builds": {
         "x86_64": {
-          "version": "0.20.1~airos1-14",
-          "bytes": 69129344,
-          "sha256": "30fb90c4bbe3a0e6920e23a8bea85fd592b867ef74abd185790b54b317cf0228",
-          "release": "packages-20261221",
+          "version": "0.24.6~airos1-1",
+          "bytes": 147023258,
+          "sha256": "fd979fbedf74658d2b0659c6651b4cab55bfb869d583ad2f931a98276e3c6527",
+          "release": "packages-20261222-craft",
           "requires": []
         },
         "arm64": {
-          "version": "0.20.1~airos1-14",
-          "bytes": 66358439,
-          "sha256": "396ebb50c880738c836f506b4e5abbd4ed8f99e47fbd90f2cc332b9f7aaca065",
-          "release": "packages-20261221",
+          "version": "0.24.6~airos1-1",
+          "bytes": 141339965,
+          "sha256": "e70e62e02e6b4347a6256c6e037ff7b0649cdb81b1bc1bdc405315f6026a623b",
+          "release": "packages-20261222-craft",
           "requires": []
         }
       }
@@ -192,21 +192,21 @@
       "accent": "88bb88",
       "tagline": "Calculate, chart and explore data.",
       "about": "Organize data in worksheets, write formulas and summarize tables. Open and save Excel workbooks.",
-      "notes": "The touch layout provides a compact workspace for spreadsheets.",
-      "updated": "2026-12-21",
+      "notes": "Updated spreadsheet editor with the air/OS clipboard, file panels and touch controls.",
+      "updated": "2026-12-22",
       "builds": {
         "x86_64": {
-          "version": "0.16.0~airos1-11",
-          "bytes": 19449434,
-          "sha256": "4220f0065c47d020d9e9616085a7c93b16f14823f9d13329d37dfbf64214119b",
-          "release": "packages-20261221",
+          "version": "0.20.0~airos1-1",
+          "bytes": 33723085,
+          "sha256": "ee09f47045afcc3b4b83f4b9139d810d51536f88f8ff67387a8834841843a402",
+          "release": "packages-20261222-craft",
           "requires": []
         },
         "arm64": {
-          "version": "0.16.0~airos1-11",
-          "bytes": 18293338,
-          "sha256": "c39efb74c7741b5e8d333c04f5df8bf0b7e06906defd778a4ca254a212b3a07c",
-          "release": "packages-20261221",
+          "version": "0.20.0~airos1-1",
+          "bytes": 32133573,
+          "sha256": "db612dab1a766132c53b18df70c0b01ef163ea1a51d1f341f2dd12b6a0fae451",
+          "release": "packages-20261222-craft",
           "requires": []
         }
       }
@@ -222,21 +222,21 @@
       "accent": "74b4c3",
       "tagline": "Organize and develop RAW photos.",
       "about": "Browse a photo library and adjust tone, color and crops with a non-destructive development workflow.",
-      "notes": "Browse and develop photos in the new mobile layout.",
-      "updated": "2026-12-21",
+      "notes": "Updated library and RAW editor with improved import and graphics warnings. The window can switch to CPU rendering after a graphics failure.",
+      "updated": "2026-12-22",
       "builds": {
         "x86_64": {
-          "version": "0.18.0~airos1-10",
-          "bytes": 59110657,
-          "sha256": "d0564ad328fce87a6d5d5001d279078b8c994ab80a52a8d37ab419100ef2a996",
-          "release": "packages-20261221",
+          "version": "0.23.0~airos1-1",
+          "bytes": 89930440,
+          "sha256": "da4619c774119b2422a28051071dff5b2616d6a406c42737cbed419b02f23b72",
+          "release": "packages-20261222-craft",
           "requires": []
         },
         "arm64": {
-          "version": "0.18.0~airos1-10",
-          "bytes": 57049512,
-          "sha256": "4bc1371149f3c7008f6df9f21e67db04c9f47f97bd1a3df4a32bb5e6ef07c7be",
-          "release": "packages-20261221",
+          "version": "0.23.0~airos1-1",
+          "bytes": 86796079,
+          "sha256": "177e5fc84a69de412422af7d9963ce7c9ff595b0e314e41ae07f8ef22c2c6dae",
+          "release": "packages-20261222-craft",
           "requires": []
         }
       }
@@ -252,21 +252,21 @@
       "accent": "d796a1",
       "tagline": "Composite layers and animate effects.",
       "about": "Build compositions from layers, shape motion curves in the graph editor and queue renders.",
-      "notes": "Use the touch layout to work with compositions on mobile air/OS.",
-      "updated": "2026-12-21",
+      "notes": "Updated compositor with native menus, a demo project and software rendering when Vulkan is unavailable.",
+      "updated": "2026-12-22",
       "builds": {
         "x86_64": {
-          "version": "0.21.0~airos1-8",
-          "bytes": 37886862,
-          "sha256": "5314b1f2519d884f7f6495014949ca3e0084eaae0fcf29ca36f302c89dce4e46",
-          "release": "packages-20261221",
+          "version": "0.27.1~airos1-1",
+          "bytes": 55562444,
+          "sha256": "9d5b45be12f7742e95c66f25a11b02463d62cb5140b84eccc81a7075711053cf",
+          "release": "packages-20261222-craft",
           "requires": []
         },
         "arm64": {
-          "version": "0.21.0~airos1-8",
-          "bytes": 35538059,
-          "sha256": "c8902586f7a3012947dcdbab8dc7cdebccb4e23c0e013694dd961430d2937e10",
-          "release": "packages-20261221",
+          "version": "0.27.1~airos1-1",
+          "bytes": 52286885,
+          "sha256": "66198da4fe7d6e5fbad66322d341da6b1e06c1995d6bc1409c076e51b7adbd72",
+          "release": "packages-20261222-craft",
           "requires": []
         }
       }
@@ -282,21 +282,21 @@
       "accent": "e6a18d",
       "tagline": "Read, annotate and organize PDFs.",
       "about": "Navigate pages, review annotations and fill forms in a PDF workspace.",
-      "notes": "The touch layout adapts the document tools for phones and tablets.",
-      "updated": "2026-12-21",
+      "notes": "Updated PDF reader with touch search and page thumbnails, native printing and Key Store support. Includes pdfcraft-cli.",
+      "updated": "2026-12-22",
       "builds": {
         "x86_64": {
-          "version": "0.18.0~airos1-9",
-          "bytes": 45015969,
-          "sha256": "aab0ce4d51f9d28f3ff2f9ba0cbb0503204e0a71ce621ed87e6ea7e387390067",
-          "release": "packages-20261221",
+          "version": "0.23.1~airos1-1",
+          "bytes": 117575350,
+          "sha256": "0a51577270a6a3e23bdf28ce8463db9aeeaa957560f7301a4725844de589ec05",
+          "release": "packages-20261222-craft",
           "requires": []
         },
         "arm64": {
-          "version": "0.18.0~airos1-9",
-          "bytes": 41690146,
-          "sha256": "38c5a74655dbd98ad842acf1302c85e6d9f77cb7f435b4023869ea11b0d0b303",
-          "release": "packages-20261221",
+          "version": "0.23.1~airos1-1",
+          "bytes": 111368561,
+          "sha256": "bf1797a7fb07f00219741f0e75d8db7c1ba4c27c7e4f60915da1efe0bfe31781",
+          "release": "packages-20261222-craft",
           "requires": []
         }
       }
@@ -312,21 +312,21 @@
       "accent": "d5b273",
       "tagline": "Draw and refine vector artwork.",
       "about": "Create illustrations from paths and shapes, refine Bézier curves and add precise dimensions.",
-      "notes": "Draw and edit in the mobile workspace on air/OS.",
-      "updated": "2026-12-21",
+      "notes": "Updated drawing tools with native menus, pen input and screen colour sampling. Includes vectorcraft-cli for PhotoCraft previews. Use a network or file connection for cutting machines. Direct USB and serial connections are unavailable on air/OS.",
+      "updated": "2026-12-22",
       "builds": {
         "x86_64": {
-          "version": "0.21.0~airos1-10",
-          "bytes": 78503857,
-          "sha256": "511c371289e8650936d19d274fa1f02da399bb0239bf9def28f8dbbb326a840f",
-          "release": "packages-20261221",
+          "version": "0.25.3~airos1-1",
+          "bytes": 319445105,
+          "sha256": "5aa29790d9828543aacf34ed0af5513d26df80248832611373b365c279e214fe",
+          "release": "packages-20261222-craft",
           "requires": []
         },
         "arm64": {
-          "version": "0.21.0~airos1-10",
-          "bytes": 75508088,
-          "sha256": "56f39f23ac718978090589533b41a0e7abe7e427854a01989d2681acb3169a74",
-          "release": "packages-20261221",
+          "version": "0.25.3~airos1-1",
+          "bytes": 305509617,
+          "sha256": "221bf762deaebf197cd396c245a91f90125af8331fe6f26c79ebd3c482f2ea0e",
+          "release": "packages-20261222-craft",
           "requires": []
         }
       }

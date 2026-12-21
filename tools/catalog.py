@@ -21,6 +21,31 @@ def require(ok, where):
         raise ValueError(where)
 
 
+def validate_listing(app, key):
+    fields = {"name": 64, "publisher": 80, "category": 48, "tagline": 100,
+              "about": 600, "notes": 400, "updated": 10}
+    require(set(app) == set(fields) | {"id", "group", "craft", "accent", "builds", "hidden"}, key)
+    for name, limit in fields.items():
+        value = app[name]
+        require(isinstance(value, str) and value.strip() and value.isprintable()
+                and len(value) <= limit, f"{key}: {name}")
+    datetime.date.fromisoformat(app["updated"])
+    require(app["group"] in GROUPS and re.fullmatch("[0-9a-f]{6}", app["accent"])
+            and type(app["craft"]) is bool and type(app["hidden"]) is bool, key)
+
+
+def validate_build(build, app, arch):
+    key = app["id"]
+    require("any" not in build or (app["hidden"] and build["any"] is True), key)
+    require(set(build) - {"any"} == {"version", "sha256", "bytes", "requires", "release"}
+            and re.fullmatch(VERSION, build["version"])
+            and re.fullmatch("[0-9a-f]{64}", build["sha256"])
+            and type(build["bytes"]) is int and 0 < build["bytes"] < 2**31
+            and re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_.-]*", build["release"])
+            and isinstance(build["requires"], list)
+            and len(set(build["requires"])) == len(build["requires"]), f"{key}: {arch}")
+
+
 def validate(data):
     require(set(data) == {"schema", "apps"} and data["schema"] == 1, "catalog schema")
     apps = data["apps"]
@@ -30,25 +55,14 @@ def validate(data):
         key = app["id"]
         require(re.fullmatch(ID, key) and key not in seen, f"invalid or duplicate id {key}")
         seen[key] = app
-        fields = {"name": 64, "publisher": 80, "category": 48, "tagline": 100,
-                  "about": 600, "notes": 400, "updated": 10}
-        require(set(app) == set(fields) | {"id", "group", "craft", "accent", "builds", "hidden"}, key)
-        for name, limit in fields.items():
-            value = app[name]
-            require(isinstance(value, str) and value.strip() and value.isprintable()
-                    and len(value) <= limit, f"{key}: {name}")
-        datetime.date.fromisoformat(app["updated"])
-        require(app["group"] in GROUPS and re.fullmatch("[0-9a-f]{6}", app["accent"])
-                and type(app["craft"]) is bool and type(app["hidden"]) is bool, key)
+        if app.get("hidden") is True:
+            require(set(app) == {"id", "hidden", "builds"}, key)
+        else:
+            validate_listing(app, key)
         require(app["builds"] and set(app["builds"]) <= ARCHES, f"{key}: architecture")
         for arch, build in app["builds"].items():
-            require(set(build) == {"version", "sha256", "bytes", "requires", "release"}
-                    and re.fullmatch(VERSION, build["version"])
-                    and re.fullmatch("[0-9a-f]{64}", build["sha256"])
-                    and type(build["bytes"]) is int and 0 < build["bytes"] < 2**31
-                    and re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_.-]*", build["release"])
-                    and isinstance(build["requires"], list)
-                    and len(set(build["requires"])) == len(build["requires"]), f"{key}: {arch}")
+            validate_build(build, app, arch)
+
     for arch in ARCHES:
         done = set()
 
@@ -90,6 +104,7 @@ def main():
     parser.add_argument("--catalog", type=Path, default=ROOT / "catalog.json")
     parser.add_argument("--tool", default="package")
     parser.add_argument("--release")
+    parser.add_argument("--arch", choices=sorted(ARCHES))
     parser.add_argument("--output", type=Path, default=ROOT / "build/releases")
     args = parser.parse_args()
     data = json.loads(args.catalog.read_text())
@@ -98,6 +113,10 @@ def main():
         apps = {app["id"]: app for app in data["apps"]}
         for path in args.paths:
             key, arch, info = inspect(args.tool, path)
+            if arch == "any":
+                require(args.arch, "pin --arch is required for architecture-neutral packages")
+                arch = args.arch
+                info["any"] = True
             build = apps[key]["builds"].setdefault(arch, {"requires": []})
             build.update(info, release=args.release)
     apps = validate(data)
@@ -113,7 +132,8 @@ def main():
             for arch, build in app["builds"].items():
                 if build["release"] != args.release:
                     continue
-                name = f'{key}-{build["version"]}-{arch}.hpkg'
+                target = "any" if build.get("any") else arch
+                name = f'{key}-{build["version"]}-{target}.hpkg'
                 path = next((d / name for d in args.paths if (d / name).is_file()), None)
                 require(path, f"missing {name}")
                 _, _, info = inspect(args.tool, path)

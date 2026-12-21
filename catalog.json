@@ -381,7 +381,18 @@
           "sha256": "91732f6df15630f8d676bb1d7aedd19c20425219d96e33b4b90da700a46524ab",
           "release": "packages-20261221",
           "requires": [
-            "aurora"
+            "aurora",
+            "file",
+            "file_data",
+            "openldap",
+            "openpam",
+            "postgresql18",
+            "postgresql18_server",
+            "python3.12",
+            "sqlite",
+            "xz_utils",
+            "libedit",
+            "expat"
           ]
         },
         "arm64": {
@@ -535,7 +546,27 @@
           "bytes": 61267721,
           "sha256": "89ebfe1928c994c5ade44bd99192f0f046f823da31b33a98cd0bba70f6fa6f14",
           "release": "packages-20261221",
-          "requires": []
+          "requires": [
+            "ffmpeg8",
+            "hidapi",
+            "highway",
+            "hunspell",
+            "libde265",
+            "libheif",
+            "libjxl0.11",
+            "libmng",
+            "libusb",
+            "minizip",
+            "open_sans",
+            "openal",
+            "qr_code_generator",
+            "qt6_imageformats",
+            "rnnoise",
+            "xxhash",
+            "xz_utils",
+            "openjpeg",
+            "libiconv"
+          ]
         }
       }
     },
@@ -667,23 +698,392 @@
     },
     {
       "id": "qsystray",
-      "name": "QSystray",
-      "publisher": "air/OS",
-      "group": "Utilities",
-      "category": "Tray support",
-      "craft": false,
       "hidden": true,
-      "accent": "918ace",
-      "tagline": "Tray integration for Qt apps.",
-      "about": "Deskbar integration for Qt applications.",
-      "notes": "Required by Proton Mail Bridge on arm64.",
-      "updated": "2026-12-21",
       "builds": {
         "arm64": {
           "version": "5.15.2.14-1",
           "bytes": 33003,
           "sha256": "53fa07ba63454d7829cce40e1ec9cf50504d0b962478191fd42ddbe8063933b9",
           "release": "packages-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "file",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "5.43-2",
+          "bytes": 112784,
+          "sha256": "33b0f44a00792f9bc55b136ecc61eac23092cf915ad6a29d40ecd3e11f46fa5c",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "file_data",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "5.43-2",
+          "bytes": 389157,
+          "sha256": "668db41892e934304ff80f9516f632262b87a5e38ca943f7db15e713b7b026c7",
+          "any": true,
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "openldap",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "2.6.10-1",
+          "bytes": 377739,
+          "sha256": "2c4598a5b31a4a174f6f440a5896fe6301a4a60c1f0e8e05ac96ee2298cc6a9b",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "openpam",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "20250531-1",
+          "bytes": 65856,
+          "sha256": "8fb433bafcda0e1fa8334a511f9cc47a72100d5bb3eaea174d6426d5fb0e031a",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "postgresql18",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "18.4-2",
+          "bytes": 532718,
+          "sha256": "56954e72b89b25abaa501695a029bcbc4603e9ce0bba392c7eaef30327221581",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "postgresql18_server",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "18.4-2",
+          "bytes": 7782515,
+          "sha256": "fbf70a5f195b4fcf832804f76aa986e1872b3500fac2e010ea4fa4770499a124",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "python3.12",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "3.12.16-1",
+          "bytes": 19398569,
+          "sha256": "caf590e75fc7d7d34e1bd170790ef15c3d9e24c0cff60d0a17e1a3bba090ab91",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "sqlite",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "3.54.1.0-1",
+          "bytes": 3974513,
+          "sha256": "15f1031806de5bdc5ef2bfe19d0dc4689dee275b247c9838e5d255aac0832a34",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "xz_utils",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "5.8.5-1",
+          "bytes": 191119,
+          "sha256": "22e4e5ed08ca510e0f4f3a364c0544abb4ba9ca9375fe70d28983397939be872",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "libedit",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "20260512_3.1-1",
+          "bytes": 102518,
+          "sha256": "28223979fe346853aee30f79d97061cb2337e89dbe208ec96575053cb5618c85",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "expat",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "2.11.0-1",
+          "bytes": 138917,
+          "sha256": "53f7e8c4c899dd6b4fc53e0546e497aa7a9513e40df841b5c68eacf54b880a83",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "ffmpeg8",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "8.1.4-1",
+          "bytes": 12800164,
+          "sha256": "5d141035352d09a9c69005a5df404c24822500926b7f59674723b75fa133579e",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "hidapi",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "0.15.0-1",
+          "bytes": 51921,
+          "sha256": "50d2e1329a3c9561754b9b1c5d284cd850775e3219e7819f3a80096cd577c213",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "highway",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "1.4.0-1",
+          "bytes": 1868251,
+          "sha256": "3f3a1785ad04a5aed5a09d93c81c7d45c7fdc439a644130c640fc0020f8a840a",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "hunspell",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "1.7.2-2",
+          "bytes": 2046095,
+          "sha256": "fbb8213beb01d1817dfa9846999b39978ba504086895bedf15d1d1fa937f1c51",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "libde265",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "1.0.8-2",
+          "bytes": 359061,
+          "sha256": "0f5870454224983e96a2238e8fd03c317eaffa42329178646e239f642eff8f27",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "libheif",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "1.23.4-1",
+          "bytes": 1075243,
+          "sha256": "b5679b1a8fa3df4463305ee0a5c5919270b932f4bf20368a87141c97eecc597d",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "libjxl0.11",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "0.11.2-3",
+          "bytes": 2117557,
+          "sha256": "80ea2b33972cf82a5082fd183f60fe3612da29bebb7818b3645151397a96c67b",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "libmng",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "2.0.3-5",
+          "bytes": 577653,
+          "sha256": "404f891010370282aabf79e2fd01a1d994e08e7519dec1f1749523535c53e9e4",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "libusb",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "1.0.30-1",
+          "bytes": 62510,
+          "sha256": "7a8b3f2bb50d07d7c192c00d7c259294ae396d44d58b13b5ac1161e937a9224f",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "minizip",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "1.3-1",
+          "bytes": 65742,
+          "sha256": "5a8d10b1b9984e7c51c7d2bab5dd237ca410e8d594718981d7ae356289d2569e",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "open_sans",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "1.101-1",
+          "bytes": 1144248,
+          "sha256": "65b8d432c12b8b19aca546f7fcc93115ffc13dc31ab0a4e7996d6d0b7f489479",
+          "any": true,
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "openal",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "1.21.1-5",
+          "bytes": 538141,
+          "sha256": "d0fefb0e1fcb385d54e5f633d72791a3abbbf241ffc032d93878a0d5958c5bd4",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "qr_code_generator",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "1.8.0-1",
+          "bytes": 36667,
+          "sha256": "3a7de5b577fd150a857cff3bb406fc067eaef84b3d826bfe57d5568f13ab6fb0",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "qt6_imageformats",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "6.10.3-2",
+          "bytes": 101232,
+          "sha256": "49f14d618c0e2599fbd3a97bd5d1e675e5f9e4c690d90f0d8c2d49d8aa337cbb",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "rnnoise",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "0.4.1~git-2",
+          "bytes": 142025,
+          "sha256": "437bb7e15c4dd76703808bd7f210210057d0c8311057dd58b6c90eb9e9ce9b13",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "xxhash",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "0.8.3-1",
+          "bytes": 74702,
+          "sha256": "7b17419f9d42e8d3f342a439b029f6cd1d01fccd7969646585b0f3bd1e2a5105",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "openjpeg",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "2.5.4-1",
+          "bytes": 426873,
+          "sha256": "ff96df5c37fd60b288411dfa7af4dcee79e205d9f5df5bca53a75967bfcce6ae",
+          "release": "runtimes-20261221",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "libiconv",
+      "hidden": true,
+      "builds": {
+        "x86_64": {
+          "version": "1.19.1-1",
+          "bytes": 781715,
+          "sha256": "fa6d2579698403dd28d334df4665b490a0e1af63239cb0e499ac82b7eb789b4c",
+          "release": "runtimes-20261221",
           "requires": []
         }
       }

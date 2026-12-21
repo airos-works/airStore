@@ -33,8 +33,4 @@ int FindApp(const Catalog& catalog, const BString& id);
 bool ParseCatalog(const char* data, size_t length, Catalog& result);
 bool LoadCatalog();
 
-struct Artwork {
-	std::vector<std::unique_ptr<BBitmap>> icons, previews;
-	void Load();
-	static std::unique_ptr<BBitmap> LoadShot(int app, int shot);
-};
+const Listing* find_app(const char* id);

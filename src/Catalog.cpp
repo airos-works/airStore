@@ -1,11 +1,9 @@
 #include "Catalog.h"
 
 #include <Application.h>
-#include <IconUtils.h>
 #include <Json.h>
 #include <JsonMessageWriter.h>
 #include <Resources.h>
-#include <TranslationUtils.h>
 #include <package/PackageVersion.h>
 #include <cmath>
 #include <cstring>
@@ -189,33 +187,8 @@ bool Listing::InCategory(Category selected) const
 int Listing::ShotCount() const { return resource ? (Caption(2) ? 3 : 2) : 0; }
 const char* Listing::Caption(int shot) const { return galleries[resource].captions[shot]; }
 
-void Artwork::Load()
+const Listing* find_app(const char* id)
 {
-	icons.clear();
-	previews.clear();
-	icons.resize(AppCount());
-	previews.resize(AppCount());
-	for (int app = 0; app < AppCount(); app++) {
-		const Listing& item = kCatalog[app];
-		if (item.hidden) continue;
-		if (item.resource) {
-			icons[app].reset(BTranslationUtils::GetBitmap('PNG ', item.resource));
-			previews[app].reset(BTranslationUtils::GetBitmap('JPEG', 199 + item.resource));
-			continue;
-		}
-		size_t size;
-		const auto* data = static_cast<const uint8*>(
-			be_app->AppResources()->LoadResource('VICN', item.id.String(), &size));
-		if (data) {
-			auto bitmap = std::make_unique<BBitmap>(BRect(0, 0, 191, 191), B_RGBA32);
-			if (bitmap->InitCheck() == B_OK && BIconUtils::GetVectorIcon(data, size, bitmap.get()) == B_OK)
-				icons[app] = std::move(bitmap);
-		} else if (item.id == "weather")
-			icons[app].reset(BTranslationUtils::GetBitmap('PNG ', 100));
-	}
-}
-
-std::unique_ptr<BBitmap> Artwork::LoadShot(int app, int shot)
-{
-	return std::unique_ptr<BBitmap>(BTranslationUtils::GetBitmap('JPEG', kCatalog[app].resource * 10 + shot));
+	int index = id ? FindApp(kCatalog, id) : -1;
+	return index < 0 || kCatalog[index].hidden ? nullptr : &kCatalog[index];
 }

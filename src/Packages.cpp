@@ -1,7 +1,9 @@
 #include "Packages.h"
 
 #include <Alert.h>
+#include <Directory.h>
 #include <FindDirectory.h>
+#include <Node.h>
 #include <Path.h>
 #include <curl/curl.h>
 #include <openssl/evp.h>
@@ -201,6 +203,7 @@ public:
 			if (!licenses.IsEmpty()) question << "\nAccept the following licenses?" << licenses;
 			auto* alert = new BAlert("Confirm changes", question, "Cancel",
 				fRemove.IsEmpty() ? "Install" : "Remove", nullptr, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
+			alert->SetDefaultButton(alert->ButtonAt(0));
 			alert->SetShortcut(0, B_ESCAPE);
 			if (alert->Go() != 1) throw BAbortedByUserException();
 		}
@@ -273,6 +276,34 @@ int32 PackageJob::Run(void* arg)
 	return B_OK;
 }
 
+// Resolve the installed package's own Deskbar entry, including launchers.
+// Neither a command nor an executable path comes from the network catalog.
+static void FindLaunchers(BDirectory& menu, const Catalog& catalog,
+	std::vector<InstalledApp>& state, bool home, int depth = 0)
+{
+	BEntry entry;
+	while (menu.GetNextEntry(&entry, false) == B_OK) {
+		if (entry.IsDirectory() && depth < 4) {
+			BDirectory subdir(&entry);
+			FindLaunchers(subdir, catalog, state, home, depth + 1);
+			continue;
+		}
+		BPath path(&entry);
+		if (path.InitCheck() != B_OK) continue;
+		// Read the link itself. Its executable can belong to a shared
+		// runtime (for example, pgAdmin's launcher uses Aurora).
+		BNode node(&entry);
+		BString owner;
+		if (node.ReadAttrString("SYS:PACKAGE", &owner) != B_OK) continue;
+		int32 separator = owner.FindFirst('-');
+		if (separator < 0) continue;
+		int index = FindApp(catalog, owner.Truncate(separator));
+		if (index >= 0 && !state[index].version.IsEmpty() && state[index].home == home
+			&& state[index].launchPath.IsEmpty())
+			state[index].launchPath = path.Path();
+	}
+}
+
 void PackageJob::Scan()
 {
 	std::vector<InstalledApp> state(catalog.size());
@@ -288,8 +319,16 @@ void PackageJob::Scan()
 		while (auto* info = it.Next()) {
 			int index = FindApp(catalog, info->Name());
 			if (index >= 0) state[index] = {info->Version().ToString(),
-				location == B_PACKAGE_INSTALLATION_LOCATION_HOME};
+				location == B_PACKAGE_INSTALLATION_LOCATION_HOME, {}};
 		}
+	}
+	for (bool home : {true, false}) {
+		BPath path;
+		if (find_directory(home ? B_USER_DATA_DIRECTORY : B_SYSTEM_DATA_DIRECTORY, &path) != B_OK)
+			continue;
+		path.Append("deskbar/menu");
+		BDirectory menu(path.Path());
+		if (menu.InitCheck() == B_OK) FindLaunchers(menu, catalog, state, home);
 	}
 	installed.swap(state);
 	scanned = true;

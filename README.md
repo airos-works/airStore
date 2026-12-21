@@ -6,9 +6,13 @@ The launch catalog includes the ten Craft applications, MSGA, Aurora, Code – O
 
 ## Using the store
 
-The store loads an embedded snapshot, checks [catalog.json](catalog.json) on this repository’s main branch over HTTPS and reads active packages from the system and home locations. **Store → Refresh catalog** rechecks both. If GitHub is unreachable or returns unusable data, the current catalog remains visible. Installation needs a working network, a correct system clock and enough space for staging and package activation.
+The store loads an embedded snapshot, checks [catalog.json](catalog.json) on this repository’s main branch over HTTPS and reads active packages from the system and home locations. **airStore → Check for updates** rechecks both. If GitHub is unreachable or returns unusable data, the current catalog remains visible. Installation needs a working network, a correct system clock and enough space for staging and package activation.
 
-Search within a category or use the Installed and Updates tabs. View details for the publisher, version, package size, notes and, where available, screenshots. The listed download size covers the app itself. Dependencies can add downloads. Open an installed app’s details to remove it. After installation, launch applications from their Deskbar entries. Aurora is a runtime with a command-line entry point.
+Open **Discover** to browse the featured app and shelves, or choose a category in the sidebar. Search looks across the catalog. Press Escape in the search field to clear it. Select an app’s name or icon to see its publisher, version, download size, dependencies and release notes. Use the arrow keys in the screenshot viewer or choose **Enlarge…** for a full-screen view.
+
+**Installed** shows catalog apps found on this computer. **Open** launches the app through its Deskbar entry. Packages without a launcher, such as the Aurora runtime, show **Installed** instead. Choose **Remove…** from the list or an app page and confirm the package change.
+
+**Updates** lists newer versions and shows the last successful check. Use **Update all** to queue them. The store processes one package transaction at a time and checks installed versions between jobs. **Stop** cancels a pending or active download. The listed size covers the app itself. Dependencies can add downloads.
 
 Downloads are cancelable until the native package transaction starts. airStore checks the expected byte count, SHA-256 and embedded HPKG identity before handing local files to the same package solver and daemon as pkgman. The solver can request additional dependencies from configured system repositories. A change that would remove an unrelated package is refused. Shared dependencies can remain installed after removal.
 
@@ -29,7 +33,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the third-party submission, review an
 
 ## Assets
 
-The Craft icons and screenshots come from the corresponding air/OS project checkouts. Credit for the original Craft apps goes to their respective contributors and the ArtCraft team. The remaining app icons are from the ports or their installed packages. The Weather illustration is by Bas Milius under the [MIT license](assets/weather-LICENSE).
+The Craft and MSGA vector icons come from the native App Store prototype, which collected them from the installed air/OS apps. The Craft screenshots come from the corresponding air/OS project checkouts. Credit for the original Craft apps goes to their respective contributors and the ArtCraft team. The remaining app icons are from the ports or their installed packages. The Weather illustration is by Bas Milius under the [MIT license](assets/weather-LICENSE).
 
 | App | Gallery source |
 | --- | --- |

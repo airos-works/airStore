@@ -10,6 +10,7 @@ enum class Operation { Refresh, Install, Remove };
 struct InstalledApp {
 	BString version;
 	bool home = false;
+	BString launchPath;
 	bool OlderThan(const Listing& item) const;
 };
 

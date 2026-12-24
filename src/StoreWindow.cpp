@@ -476,11 +476,13 @@ StoreWindow::_BuildListPage()
 		}
 		if (featured)
 			fListPage->AddContent(new FeaturedBanner(featured->id, B_TRANSLATE("Featured")));
-		std::vector<const char*> craft, native, ported;
+		std::vector<const char*> craft, native, sente, ported;
 		for (const Listing& app : kCatalog) {
 			if (app.hidden) continue;
 			if (app.craft)
 				craft.push_back(app.id);
+			else if (app.publisher == "Sente")
+				sente.push_back(app.id);
 			else if (app.id == "aircase" || app.id == "airdroid" || app.id == "weather")
 				native.push_back(app.id);
 			else
@@ -488,9 +490,12 @@ StoreWindow::_BuildListPage()
 		}
 		std::sort(craft.begin(), craft.end(), by_name);
 		std::sort(native.begin(), native.end(), by_name);
+		std::sort(sente.begin(), sente.end(), by_name);
 		std::sort(ported.begin(), ported.end(), by_name);
 		_AddSection(B_TRANSLATE("Made for air/OS"), B_TRANSLATE("Apps "
 			"written for this system, on its own kits."), native, 3);
+		_AddSection(B_TRANSLATE("Sente"), B_TRANSLATE("Native apps for "
+			"Haiku and air/OS."), sente, 3);
 		_AddSection(B_TRANSLATE("The Craft suite"), B_TRANSLATE("Office "
 			"and creative apps from the ArtCraft team, ported to air/OS."),
 			craft, 3);

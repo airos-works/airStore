@@ -21,10 +21,15 @@ def require(ok, where):
         raise ValueError(where)
 
 
-def validate_listing(app, key):
+def validate_listing(app, key, external):
     fields = {"name": 64, "publisher": 80, "category": 48, "tagline": 100,
               "about": 600, "notes": 400, "updated": 10}
-    require(set(app) == set(fields) | {"id", "group", "craft", "accent", "builds", "hidden"}, key)
+    expected = set(fields) | {"id", "group", "craft", "accent", "builds", "hidden"}
+    if external:
+        expected.add("repository")
+        require(app.get("repository") == f"sente-os/{key}" and app.get("publisher") == "Sente",
+                f"{key}: unsupported repository")
+    require(set(app) == expected, key)
     for name, limit in fields.items():
         value = app[name]
         require(isinstance(value, str) and value.strip() and value.isprintable()
@@ -44,33 +49,40 @@ def validate_build(build, app, arch):
             and re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_.-]*", build["release"])
             and len(build["release"]) <= 128 and isinstance(build["requires"], list)
             and len(set(build["requires"])) == len(build["requires"]), f"{key}: {arch}")
+    if "repository" in app:
+        require(build["release"] == build["version"].rsplit("-", 1)[0],
+                f"{key}: upstream tag must match the version")
 
 
 def validate(data):
-    require(set(data) == {"schema", "apps"} and data["schema"] == 1, "catalog schema")
+    require(set(data) - {"external"} == {"schema", "apps"} and data["schema"] == 1, "catalog schema")
     apps = data["apps"]
-    require(isinstance(apps, list) and 0 < len(apps) <= 500, "app list")
+    external = data.get("external", [])
+    require(isinstance(apps, list) and apps and isinstance(external, list)
+            and len(apps) + len(external) <= 500, "app list")
     seen = {}
-    for app in apps:
+    for index, app in enumerate(apps + external):
         key = app["id"]
         require(re.fullmatch(ID, key) and len(key) <= 128 and key not in seen, f"invalid or duplicate id {key}")
         seen[key] = app
         if app.get("hidden") is True:
-            require(set(app) == {"id", "hidden", "builds"}, key)
+            require(index < len(apps) and set(app) == {"id", "hidden", "builds"}, key)
         else:
-            validate_listing(app, key)
+            validate_listing(app, key, index >= len(apps))
         require(app["builds"] and set(app["builds"]) <= ARCHES, f"{key}: architecture")
         for arch, build in app["builds"].items():
             validate_build(build, app, arch)
 
     for arch in ARCHES:
-        require(any(arch in app["builds"] and not app["hidden"] for app in seen.values()),
+        require(any(arch in app["builds"] and not app["hidden"] for app in apps),
                 f"{arch}: no visible apps")
         done = set()
 
         def visit(key, path):
             require(key not in path and key in seen and arch in seen[key]["builds"],
                     f"{arch}: bad dependency {path} -> {key}")
+            if path and "repository" not in seen[path[-1]]:
+                require("repository" not in seen[key], f"{arch}: legacy dependency on {key}")
             if key not in done:
                 for dep in seen[key]["builds"][arch]["requires"]:
                     visit(dep, path + [key])
@@ -95,7 +107,11 @@ def inspect(tool, path):
     return key, arch, dict(version=version, bytes=path.stat().st_size, sha256=digest.hexdigest())
 
 
-def asset(key, arch, build):
+def asset(app, arch, build):
+    key = app["id"]
+    if "repository" in app:
+        platform = {"arm64": "airos", "x86_64": "haiku"}[arch]
+        return f'{key}-{build["version"]}-{platform}-{arch}.hpkg'
     return f'{key}-{arch}-{build["sha256"]}.hpkg'
 
 
@@ -115,6 +131,7 @@ def main():
         apps = {app["id"]: app for app in data["apps"]}
         for path in args.paths:
             key, arch, info = inspect(args.tool, path)
+            require(key in apps, f"{key}: pin only accepts airStore-hosted packages")
             if arch == "any":
                 require(args.arch, "pin --arch is required for architecture-neutral packages")
                 arch = args.arch
@@ -131,7 +148,9 @@ def main():
         require(args.catalog.read_text() == encoded, "expected canonical JSON, indent=2")
     if args.command == "stage":
         require(args.release and args.paths, "stage requires --release TAG and HPKG directories")
-        for key, app in apps.items():
+        # External packages stay on the publisher's release.
+        for app in data["apps"]:
+            key = app["id"]
             for arch, build in app["builds"].items():
                 if build["release"] != args.release:
                     continue
@@ -143,7 +162,7 @@ def main():
                 require(info.items() <= build.items(), f"unreviewed bytes: {name}")
                 out = args.output / args.release
                 out.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, out / asset(key, arch, build))
+                shutil.copyfile(path, out / asset(app, arch, build))
     print(f'{len(apps)} packages, {sum(len(a["builds"]) for a in apps.values())} builds')
 
 

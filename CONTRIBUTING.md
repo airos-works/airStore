@@ -6,9 +6,17 @@ Open an issue with the publisher, upstream source and revision, license, distrib
 
 Before publication, review the package contents, executable architecture, Deskbar links, signatures, licenses, dependency versions, writable files, install scripts, network use and background jobs. Reject collisions with system package names and other publishers’ IDs. Test install, launch, update from an earlier release and removal on a clean air/OS machine or disposable VM for each supported architecture. Record the results and any known limitations in the pull request.
 
-## Prepare the catalog
+## Reference an external release
 
-Edit [catalog.json](catalog.json) on a branch. For metadata changes, edit the existing listing and open a pull request. For a new app, copy a visible listing, set its stable `id` to the HPKG name, supply the actual publisher, and start with an empty `builds` object. Use an existing group, a short category, a six-digit RGB accent, ISO date and plain text. Set `craft` and `hidden` to false. Additional apps get a letter icon until a client build includes their artwork.
+Keep the approved directory in [catalog.json](catalog.json). For [Sente](https://github.com/sente-os), add a visible listing to the top-level `external` array. Existing clients that only understand airStore-hosted packages read the `apps` array, so those packages must remain installable without any external listing.
+
+Use the publisher `Sente` and set `repository` to the GitHub slug `sente-os/<id>`. Pin each reviewed build’s exact tag in `release` and HPKG version in `version`, including the package revision. For example, Bento tag `0.3.6` provides `bento-0.3.6-1-haiku-x86_64.hpkg` and `bento-0.3.6-1-airos-arm64.hpkg`. Verify the package identity and record the size and SHA-256 of the tested download. Only list architectures that passed review.
+
+Run `python3 tools/catalog.py check`, `python3 -m unittest discover -s tests` and `python3 tools/verify_assets.py`. Submit the metadata and test results for review. Leave all packages and artwork upstream. The staging command skips external entries. The client never enumerates upstream repositories or selects a newer tag on its own.
+
+## Prepare an airStore-hosted package
+
+Edit the `apps` array in [catalog.json](catalog.json) on a branch. For metadata changes, edit the existing listing and open a pull request. For a new app, copy a visible listing, set its stable `id` to the HPKG name, supply the actual publisher, and start with an empty `builds` object. Use an existing group, a short category, a six-digit RGB accent, ISO date and plain text. Set `craft` and `hidden` to false. Additional apps use the system application icon until a client build includes their artwork.
 
 For each supported architecture, pin the reviewed binaries using the matching air/OS SDK’s host `package` tool. Use a new tag for each release. The example below assumes the metadata for `example` is ready and the packages are in a local directory named `candidates`.
 

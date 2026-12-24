@@ -2,7 +2,15 @@
 
 airStore browses, installs, updates and removes approved HPKGs on air/OS. Get the [airStore package for your architecture](https://github.com/airos-works/airStore/releases/latest) or open **Applications → airStore** on a current image that includes it.
 
-The launch catalog includes the ten Craft applications, MSGA, Aurora, Code – OSS (the open source build of VS Code), GitHub Desktop, pgAdmin 4, airCase, Weather, Signal, Proton VPN and Proton Mail Bridge. The x86_64 catalog also includes airDroid and Telegram. Shared packages such as Aurora are installed alongside the apps that need them. Support packages such as Python are hidden from search.
+[catalog.json](catalog.json) is the directory of approved apps and builds for air/OS. The catalog includes the ten Craft applications, MSGA, Aurora, Code – OSS, GitHub Desktop, pgAdmin 4, airCase, Weather, Signal, Proton VPN and Proton Mail Bridge. The x86_64 catalog also includes airDroid and Telegram. Shared packages such as Aurora are installed alongside the apps that need them. Support packages such as Python are hidden from search.
+
+## Sente apps
+
+With airStore **0.1.0-2** or newer, open **Discover → Sente** or search for Sente. Both x86_64 and arm64 offer Bento, Games, Flit, Ditty, Kino, Maps, Telly, Cally, Boffin, Spotty and Markdown. Older clients skip the external listings until you [update airStore](https://github.com/airos-works/airStore/releases/latest).
+
+airStore downloads these packages directly from [Sente’s GitHub releases](https://github.com/sente-os). Each listing pins the repository, tag, package version, byte count and SHA-256 for each supported architecture. A new upstream release becomes available only after review and a catalog change here.
+
+Bento and Games require air/OS from 24 December 2026 or later. Bento adds Sente’s package repository when first opened. Cally and Spotty start at login. Flit uses an alpha browser engine. Boffin downloads models separately.
 
 ## Using the store
 

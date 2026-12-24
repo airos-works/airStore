@@ -15,7 +15,7 @@ struct Listing {
 	Category family = Category::All;
 	bool craft = false, hidden = false;
 	uint32 accent = 0;
-	BString version, size, digest, release, architecture;
+	BString version, size, digest, release, architecture, repository;
 	int64 bytes = 0;
 	std::vector<BString> dependencies;
 	int resource = 0;

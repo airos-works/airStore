@@ -1,5 +1,9 @@
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 from tools.catalog import ROOT, asset, validate
 
 
@@ -18,8 +22,50 @@ class CatalogTest(unittest.TestCase):
         validate(self.data)
         for app in self.apps:
             for arch, build in app["builds"].items():
-                self.assertEqual(asset(app["id"], arch, build),
+                self.assertEqual(asset(app, arch, build),
                                  f'{app["id"]}-{arch}-{build["sha256"]}.hpkg')
+
+    def test_sente_releases(self):
+        self.assertTrue(self.data["external"])
+        for app in self.data["external"]:
+            self.assertFalse(app["hidden"])
+            self.assertEqual(app["repository"], "sente-os/" + app["id"])
+            for arch, build in app["builds"].items():
+                platform = "airos" if arch == "arm64" else "haiku"
+                self.assertEqual(asset(app, arch, build),
+                                 f'{app["id"]}-{build["version"]}-{platform}-{arch}.hpkg')
+
+    def test_stage_skips_external_releases(self):
+        build = next(iter(self.data["external"][0]["builds"].values()))
+        with tempfile.TemporaryDirectory() as folder:
+            subprocess.run([sys.executable, ROOT / "tools/catalog.py", "stage", folder,
+                            "--release", build["release"], "--output", folder],
+                           capture_output=True, check=True)
+            self.assertEqual(list(Path(folder).iterdir()), [])
+
+    def test_legacy_catalog(self):
+        external = self.data.pop("external")
+        apps = validate(self.data)
+        self.assertTrue(all(app["id"] not in apps for app in external))
+
+    def test_external_repository(self):
+        app = self.data["external"][0]
+        for invalid in ("sente-os/other", "other/" + app["id"], "sente-os/../other", ""):
+            with self.subTest(invalid=invalid):
+                app["repository"] = invalid
+                self.reject()
+
+    def test_external_tag(self):
+        self.data["external"][0]["builds"]["arm64"]["release"] = "latest"
+        self.reject()
+
+    def test_external_in_legacy_catalog(self):
+        self.apps.append(self.data["external"].pop())
+        self.reject()
+
+    def test_legacy_dependency_on_external(self):
+        self.build["requires"] = [self.data["external"][0]["id"]]
+        self.reject()
 
     def test_duplicate(self):
         self.apps.append(self.first)

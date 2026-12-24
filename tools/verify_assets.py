@@ -1,4 +1,4 @@
-"""Verify that each pinned HPKG is publicly available in the airStore repository."""
+"""Verify pinned HPKGs against their public GitHub releases."""
 import json
 from urllib.request import urlopen
 
@@ -7,21 +7,25 @@ from catalog import ROOT, asset, validate
 
 def verify(apps):
     releases = {}
-    for key, app in apps.items():
+    for app in apps.values():
+        repository = app.get("repository", "airos-works/airStore")
         for arch, build in app["builds"].items():
             tag = build["release"]
-            if tag not in releases:
-                url = f"https://api.github.com/repos/airos-works/airStore/releases/tags/{tag}"
+            key = (repository, tag)
+            if key not in releases:
+                url = f"https://api.github.com/repos/{repository}/releases/tags/{tag}"
                 with urlopen(url, timeout=30) as response:
                     release = json.load(response)
                 if release["draft"]:
-                    raise ValueError(f"{tag} is unpublished")
-                releases[tag] = {entry["name"]: entry for entry in release["assets"]}
-            name = asset(key, arch, build)
-            entry = releases[tag].get(name, {})
+                    raise ValueError(f"{repository} {tag} is unpublished")
+                releases[key] = {entry["name"]: entry for entry in release["assets"]}
+            name = asset(app, arch, build)
+            entry = releases[key].get(name, {})
+            download = f"https://github.com/{repository}/releases/download/{tag}/{name}"
             if (entry.get("size") != build["bytes"] or entry.get("state") != "uploaded"
+                    or entry.get("browser_download_url") != download
                     or entry.get("digest") != "sha256:" + build["sha256"]):
-                raise ValueError(f"missing or mismatched asset: {tag}/{name}")
+                raise ValueError(f"missing or mismatched asset: {repository} {tag}/{name}")
     print(f"Verified {len(apps)} packages in {len(releases)} releases")
 
 

@@ -1088,5 +1088,348 @@
         }
       }
     }
+  ],
+  "external": [
+    {
+      "id": "bento",
+      "name": "Bento",
+      "publisher": "Sente",
+      "group": "Utilities",
+      "category": "Software management",
+      "craft": false,
+      "hidden": false,
+      "accent": "ed9366",
+      "tagline": "Browse and update packages across repositories.",
+      "about": "Use Bento as an alternative to HaikuDepot. Search by name or category, check screenshots and download sizes, then choose which updates to install. Bento adds the Sente repository on first launch.",
+      "notes": "Requires air/OS from 24 December 2026 or later. This release fixes a crash when installing, updating or removing packages.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/bento",
+      "builds": {
+        "x86_64": {
+          "version": "0.3.6-1",
+          "bytes": 10150714,
+          "sha256": "55d7f8c1f76cafb75da66265ef510e3c366f2e70f77c27b18016ebcc0fd64df1",
+          "release": "0.3.6",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.3.6-1",
+          "bytes": 15606276,
+          "sha256": "093959c3c07de04572d71f19ca8a75d25dd86d645cd1c09b894c348b3f35a5d9",
+          "release": "0.3.6",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "games",
+      "name": "Games",
+      "publisher": "Sente",
+      "group": "Utilities",
+      "category": "Game launcher",
+      "craft": false,
+      "hidden": false,
+      "accent": "a297e1",
+      "tagline": "Launch native and emulated games.",
+      "about": "Keep native games, PC classics and console games in one library. Import games you own, install emulators and map controls to your keyboard or gamepad.",
+      "notes": "Requires air/OS from 24 December 2026 or later. Games now stays open after installing a game and adding its cover.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/games",
+      "builds": {
+        "x86_64": {
+          "version": "0.6.5-1",
+          "bytes": 12719648,
+          "sha256": "986b79c02bace94d4d9ab4edc118752eee41e6cf99d7760f3408a17aeb671085",
+          "release": "0.6.5",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.6.5-1",
+          "bytes": 12791620,
+          "sha256": "65fd45f9c855ea73f83a2836e254f2ec8a325b10b63834a07b00b0ddc83a836d",
+          "release": "0.6.5",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "flit",
+      "name": "Flit",
+      "publisher": "Sente",
+      "group": "Communication",
+      "category": "Web browser",
+      "craft": false,
+      "hidden": false,
+      "accent": "73b7db",
+      "tagline": "Browse the web with a native Ladybird browser.",
+      "about": "Organize pages in tabs, search bookmarks and history, and block trackers. The Ladybird engine is in alpha. Some sites may fail to load or cause the browser to crash.",
+      "notes": "Flit now supports Firefox extensions. Review permissions before installing an extension, then manage it from the Extensions page.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/flit",
+      "builds": {
+        "x86_64": {
+          "version": "0.2.0-1",
+          "bytes": 173562295,
+          "sha256": "cdbf32ed9a5fa7285b34716812b23600dad91d3e69825c0b1fa9c19d1495b2ae",
+          "release": "0.2.0",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.2.0-1",
+          "bytes": 167818464,
+          "sha256": "9833bb16b0910f1dea067222d9cbc578f9ff7f8a87071961abd7079cd612f9f6",
+          "release": "0.2.0",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "ditty",
+      "name": "Ditty",
+      "publisher": "Sente",
+      "group": "Utilities",
+      "category": "Music player",
+      "craft": false,
+      "hidden": false,
+      "accent": "b28de1",
+      "tagline": "Play music with Winamp skins and MilkDrop visuals.",
+      "about": "Build playlists from local files, tune in to internet radio and adjust the sound with a ten-band equalizer. Apply Winamp 2 skins and control playback from the Deskbar mini-player.",
+      "notes": "Resize the radio and skin sidebars by dragging the divider. Narrow sidebars collapse to icons.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/ditty",
+      "builds": {
+        "x86_64": {
+          "version": "0.2.5-1",
+          "bytes": 21185067,
+          "sha256": "88817f1d6a6d42038c42a0383650d42bcf976b863571acc1f096906556eeb8b2",
+          "release": "0.2.5",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.2.5-1",
+          "bytes": 21361629,
+          "sha256": "e6a5f6a6da0ed3f92d0d4329f235f4fb0709b8805d3c2ffd5f6d7c73fb94fd3d",
+          "release": "0.2.5",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "kino",
+      "name": "Kino",
+      "publisher": "Sente",
+      "group": "Video",
+      "category": "Video player",
+      "craft": false,
+      "hidden": false,
+      "accent": "82b0e3",
+      "tagline": "Watch videos in a lightweight player.",
+      "about": "Resume a film where you left off, switch audio tracks and choose subtitles. Kino can load matching subtitle files beside a video and show controls over or below the picture.",
+      "notes": "Fixed a crash when quitting Kino with a menu open.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/kino",
+      "builds": {
+        "x86_64": {
+          "version": "0.1.5-1",
+          "bytes": 7748220,
+          "sha256": "fdc6255e79b2baaf127dff678ddcdad1f19832827734e05c32511a2b47e846e3",
+          "release": "0.1.5",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.1.5-1",
+          "bytes": 7521074,
+          "sha256": "76d2137557882fe3a422f31808a6c72a16aaa139f78fa54b96ed96277f797431",
+          "release": "0.1.5",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "maps",
+      "name": "Maps",
+      "publisher": "Sente",
+      "group": "Utilities",
+      "category": "Maps",
+      "craft": false,
+      "hidden": false,
+      "accent": "86bb87",
+      "tagline": "Explore OpenStreetMap and save favorite places.",
+      "about": "Search for streets and landmarks, copy coordinates and revisit recently viewed areas offline. Maps sends searches to Photon and uses OpenFreeMap tiles.",
+      "notes": "The star for saved places now matches the other Sente apps.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/maps",
+      "builds": {
+        "x86_64": {
+          "version": "0.3.4-1",
+          "bytes": 9735113,
+          "sha256": "38434cf95c2b376f297c6114dd5cd3c520e4068341ce0c2fbe283951ff7e1c1d",
+          "release": "0.3.4",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.3.4-1",
+          "bytes": 9801032,
+          "sha256": "6b0c96e4d770d60c696ca76eb19b13779d0730bda9f31206a06c7d9a9794b9ea",
+          "release": "0.3.4",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "telly",
+      "name": "Telly",
+      "publisher": "Sente",
+      "group": "Video",
+      "category": "IPTV",
+      "craft": false,
+      "hidden": false,
+      "accent": "5cbbbf",
+      "tagline": "Watch IPTV with a channel guide.",
+      "about": "Browse live television by country or add an M3U playlist from a file or URL. Check upcoming programs where schedules are available. Channel availability varies by region.",
+      "notes": "Resize the channel groups sidebar and search from a wider search field.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/telly",
+      "builds": {
+        "x86_64": {
+          "version": "0.2.5-1",
+          "bytes": 9969320,
+          "sha256": "826b3b283a1dffd706a351fd299008982c79e5a99405d55d272ea729fec30d9b",
+          "release": "0.2.5",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.2.5-1",
+          "bytes": 10043032,
+          "sha256": "d5672aef25f6b42c3682b3be39c8b2fd2473bddf9df0a3f69a4168ec75a692a5",
+          "release": "0.2.5",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "cally",
+      "name": "Cally",
+      "publisher": "Sente",
+      "group": "Utilities",
+      "category": "Calendar",
+      "craft": false,
+      "hidden": false,
+      "accent": "e48079",
+      "tagline": "Keep a mini calendar in the Deskbar.",
+      "about": "Click the date to see the month, add events and set reminders. Cally starts at login and saves events in the calendar folder in your home directory.",
+      "notes": "Fixed a freeze when closing an event or settings window just after choosing a menu item.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/cally",
+      "builds": {
+        "x86_64": {
+          "version": "0.2.5-1",
+          "bytes": 5231265,
+          "sha256": "d486be09a82c5fa312ab5193e9ad5285b35041e4d2d8b32c2c3a5855ef70295f",
+          "release": "0.2.5",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.2.5-1",
+          "bytes": 5338218,
+          "sha256": "c0307a7430c9f2567bf041a66ddc36d6d1d53ea26d09ed984cdd520aa404119d",
+          "release": "0.2.5",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "boffin",
+      "name": "Boffin",
+      "publisher": "Sente",
+      "group": "Utilities",
+      "category": "AI assistant",
+      "craft": false,
+      "hidden": false,
+      "accent": "958bdd",
+      "tagline": "Chat with an AI assistant offline.",
+      "about": "Download a model separately, then ask questions, translate text or revise a draft on your computer. Choose a smaller model for faster replies or use a larger one if you have enough memory.",
+      "notes": "Resize or collapse the chat list. The New chat button is now below your conversations.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/boffin",
+      "builds": {
+        "x86_64": {
+          "version": "0.2.4-1",
+          "bytes": 29795830,
+          "sha256": "50a4e68e9bb3f532df7c53e75eb24725cff31d85e2db8c685f5e13005b0579e1",
+          "release": "0.2.4",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.2.4-1",
+          "bytes": 29951734,
+          "sha256": "c0446f25232b11509a810383e0ce37fa21e6f1e6592581ac80c0755bd7bc0707",
+          "release": "0.2.4",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "spotty",
+      "name": "Spotty",
+      "publisher": "Sente",
+      "group": "Utilities",
+      "category": "Desktop search",
+      "craft": false,
+      "hidden": false,
+      "accent": "e2a75c",
+      "tagline": "Press Alt+Space to find files and launch apps.",
+      "about": "Search apps, documents, folders and settings from the keyboard. Spotty starts at login and can also find Flit bookmarks, open favorite places in Maps and send questions to Boffin when installed.",
+      "notes": "Fixed a hang when quitting Spotty before opening the search palette.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/spotty",
+      "builds": {
+        "x86_64": {
+          "version": "0.3.4-1",
+          "bytes": 5247641,
+          "sha256": "a2570f420150d83d17747181ad7119379e8db5564902a974c413bc545a250fcf",
+          "release": "0.3.4",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.3.4-1",
+          "bytes": 5359255,
+          "sha256": "b9aae2d9abf2aa3f26f54af70f20c43db699710c1872490f25a1a369f3a49782",
+          "release": "0.3.4",
+          "requires": []
+        }
+      }
+    },
+    {
+      "id": "markdown",
+      "name": "Markdown",
+      "publisher": "Sente",
+      "group": "Documents",
+      "category": "Text editor",
+      "craft": false,
+      "hidden": false,
+      "accent": "7aa8dc",
+      "tagline": "Read, edit and export Markdown documents.",
+      "about": "Switch between a formatted page and the editor. Use the toolbar to add headings, lists, links and tables, check off tasks and export the document as a PDF.",
+      "notes": "Fixed text formatting after adding or removing a heading marker and made the style menu more compact.",
+      "updated": "2026-12-24",
+      "repository": "sente-os/markdown",
+      "builds": {
+        "x86_64": {
+          "version": "0.2.5-1",
+          "bytes": 7423140,
+          "sha256": "3aab3ee4adf323bd29228eaff7a0c998a8de22ec973f2129cc8c36a1a702a9c5",
+          "release": "0.2.5",
+          "requires": []
+        },
+        "arm64": {
+          "version": "0.2.5-1",
+          "bytes": 7620975,
+          "sha256": "90a40af099f5ba400acb795a87b7e637dbddddaf9f92916b75096483b0bd05ff",
+          "release": "0.2.5",
+          "requires": []
+        }
+      }
+    }
   ]
 }

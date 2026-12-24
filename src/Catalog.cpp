@@ -124,6 +124,36 @@ bool Visit(const Catalog& apps, int index, std::vector<int>& states)
 	states[index] = 2;
 	return true;
 }
+
+bool ReadApps(BMessage& apps, bool external, Catalog& next)
+{
+	int count = apps.CountNames(B_ANY_TYPE);
+	if (apps.what != B_JSON_MESSAGE_WHAT_ARRAY || next.size() + count > 500)
+		return false;
+	for (int i = 0; i < count; i++) {
+		BString index;
+		index << i;
+		BMessage app, builds, build;
+		if (apps.FindMessage(index, &app) != B_OK || app.FindMessage("builds", &builds) != B_OK)
+			return false;
+		if (builds.FindMessage(kArch, &build) != B_OK) continue;
+		Listing item;
+		if (!ReadListing(app, build, item) || FindApp(next, item.id) >= 0) return false;
+		item.repository = app.GetString("repository", "");
+		if (external) {
+			BString expected("sente-os/");
+			expected << item.id;
+			BString prefix(item.release);
+			prefix << "-";
+			if (item.repository != expected || item.publisher != "Sente" || item.hidden
+				|| item.architecture != kArch || !item.version.StartsWith(prefix))
+				return false;
+		} else if (!item.repository.IsEmpty())
+			return false;
+		next.push_back(item);
+	}
+	return true;
+}
 }
 
 int FindApp(const Catalog& catalog, const BString& id)
@@ -135,29 +165,26 @@ int FindApp(const Catalog& catalog, const BString& id)
 
 bool ParseCatalog(const char* data, size_t length, Catalog& result)
 {
-	BMessage root, apps;
+	BMessage root, apps, external;
+	Catalog next;
 	if (!data || !length || length > kCatalogLimit
 		|| BJson::Parse(data, length, root) != B_OK || root.GetDouble("schema", 0) != 1
-		|| root.FindMessage("apps", &apps) != B_OK || apps.what != B_JSON_MESSAGE_WHAT_ARRAY
-		|| apps.CountNames(B_ANY_TYPE) > 500) return false;
-	Catalog next;
-	bool visible = false;
-	for (int i = 0; i < apps.CountNames(B_ANY_TYPE); i++) {
-		BString index;
-		index << i;
-		BMessage app, builds, build;
-		if (apps.FindMessage(index, &app) != B_OK || app.FindMessage("builds", &builds) != B_OK)
-			return false;
-		if (builds.FindMessage(kArch, &build) != B_OK) continue;
-		Listing item;
-		if (!ReadListing(app, build, item) || FindApp(next, item.id) >= 0) return false;
-		visible |= !item.hidden;
-		next.push_back(item);
-	}
+		|| root.FindMessage("apps", &apps) != B_OK || !ReadApps(apps, false, next)) return false;
+	// Older clients only read "apps" and always download from airStore.
 	std::vector<int> states(next.size());
-	for (size_t i = 0; i < next.size(); i++)
+	bool visible = false;
+	for (size_t i = 0; i < next.size(); i++) {
+		visible |= !next[i].hidden;
 		if (!Visit(next, i, states)) return false;
+	}
 	if (!visible) return false;
+	size_t firstExternal = next.size();
+	status_t status = root.FindMessage("external", &external);
+	if (status != B_NAME_NOT_FOUND && (status != B_OK || !ReadApps(external, true, next)))
+		return false;
+	states.resize(next.size());
+	for (size_t i = firstExternal; i < next.size(); i++)
+		if (!Visit(next, i, states)) return false;
 	result.swap(next);
 	return true;
 }
@@ -171,6 +198,12 @@ bool LoadCatalog()
 
 BString Listing::AssetURL() const
 {
+	if (!repository.IsEmpty()) {
+		BString url("https://github.com/");
+		url << repository << "/releases/download/" << release << "/" << id << "-" << version
+			<< (architecture == "arm64" ? "-airos-" : "-haiku-") << architecture << ".hpkg";
+		return url;
+	}
 	BString url("https://github.com/airos-works/airStore/releases/download/");
 	url << release << "/" << id << "-" << kArch << "-" << digest << ".hpkg";
 	return url;

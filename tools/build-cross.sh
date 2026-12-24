@@ -32,7 +32,7 @@ mkdir -p "$stage/data/licenses"
 echo "Copyright 2026 air/OS contributors. All rights reserved." > "$stage/data/licenses/airStore"
 cat > "$stage/.PackageInfo" <<INFO
 name airstore
-version 0.1.0-1
+version 0.1.0-2
 architecture $arch
 summary "Install and update air/OS applications"
 description "Browse the reviewed air/OS catalog and manage native packages."
@@ -59,4 +59,4 @@ while IFS= read -r -d '' entry; do
 		find "$dir" -mindepth 1 ! -newer "$out/staging-start" -delete
 	fi
 done < <(find "$stage" -print0)
-"$TOOLS/package/package" create -q -C "$stage" "$out/airstore-0.1.0-1-$arch.hpkg"
+"$TOOLS/package/package" create -q -C "$stage" "$out/airstore-0.1.0-2-$arch.hpkg"

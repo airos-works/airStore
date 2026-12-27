@@ -51,6 +51,7 @@ resource(1005, "proton_vpn") #'VICN' import "proton_vpn.hvif";
 resource(1006, "proton_bridge") #'VICN' import "proton_bridge.hvif";
 resource(1007, "pgadmin4") #'VICN' import "pgadmin4.hvif";
 resource(1008, "aircase") #'VICN' import "aircase.hvif";
+resource(1009, "bambustudio") #'VICN' import "bambustudio.hvif";
 resource(100) #'PNG ' import "weather.png";
 resource(1022, "bento") #'VICN' import "bento.hvif";
 resource(1023, "games") #'VICN' import "games.hvif";

@@ -2,7 +2,7 @@
 
 airStore browses, installs, updates and removes approved HPKGs on air/OS. Get the [airStore package for your architecture](https://github.com/airos-works/airStore/releases/latest) or open **Applications → airStore** on a current image that includes it.
 
-[catalog.json](catalog.json) is the directory of approved apps and builds for air/OS. The catalog includes the ten Craft applications, Bambu Studio, MSGA, Aurora, Code – OSS, GitHub Desktop, pgAdmin 4, airCase, Weather, Signal, Proton VPN and Proton Mail Bridge. The x86_64 catalog also includes airDroid and Telegram. Shared packages such as Aurora are installed alongside the apps that need them. Support packages such as Python are hidden from search.
+[catalog.json](catalog.json) is the directory of approved apps and builds for air/OS. The catalog includes the ten Craft applications, Bambu Studio, MSGA, Aurora, Code – OSS, GitHub Desktop, pgAdmin 4, airCase, Weather, Signal, Proton VPN and Proton Mail Bridge. The x86_64 catalog also includes airDroid, airSteam and Telegram. Shared packages such as Aurora are installed alongside the apps that need them. Support packages such as Python are hidden from search.
 
 ## Sente apps
 
@@ -56,3 +56,9 @@ The Craft and MSGA vector icons come from the native App Store prototype, which 
 | VectorCraft | [VectorCraft images](https://github.com/airos-works/vectorcraft/tree/main/docs/images) |
 | WordCraft | [WordCraft images](https://github.com/airos-works/wordcraft/tree/main/docs/images) |
 | MSGA | Three frames from the public demo recording by Vladimir Osipov and the MSGA contributors. [MSGA screenshots](https://github.com/airos-works/msga/tree/airos/gfx/screenshots) |
+
+The [airSteam](https://github.com/airos-works/airVM/tree/main/steam) launcher
+uses the Steam symbol converted to the native HVIF format. airSteam is
+independent of Valve. ©2026 Valve Corporation. Steam and the Steam logo
+are trademarks and/or registered trademarks of Valve Corporation in
+the U.S. and/or other countries.

@@ -41,7 +41,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the third-party submission, review an
 
 ## Assets
 
-The Craft and MSGA vector icons come from the native App Store prototype, which collected them from the installed air/OS apps. The Craft screenshots come from the corresponding air/OS project checkouts. Credit for the original Craft apps goes to their respective contributors and the ArtCraft team. The remaining app icons are from the ports or their installed packages. The Weather illustration is by Bas Milius under the [MIT license](assets/weather-LICENSE).
+The Craft and MSGA vector icons come from the native App Store prototype, which collected them from the installed air/OS apps. The Craft screenshots come from the corresponding air/OS project checkouts. Credit for the original Craft apps goes to their respective contributors and the ArtCraft team. The [Sente](https://github.com/sente-os) icons come from `package/pictures/icon.hvif` in each app’s release and are distributed under the [MIT license](assets/sente-LICENSE). The remaining app icons are from the ports or their installed packages. The Weather illustration is by Bas Milius under the [MIT license](assets/weather-LICENSE).
 
 | App | Gallery source |
 | --- | --- |

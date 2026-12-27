@@ -12,7 +12,7 @@ Keep the approved directory in [catalog.json](catalog.json). For [Sente](https:/
 
 Use the publisher `Sente` and set `repository` to the GitHub slug `sente-os/<id>`. Pin each reviewed build’s exact tag in `release` and HPKG version in `version`, including the package revision. For example, Bento tag `0.3.6` provides `bento-0.3.6-1-haiku-x86_64.hpkg` and `bento-0.3.6-1-airos-arm64.hpkg`. Verify the package identity and record the size and SHA-256 of the tested download. Only list architectures that passed review.
 
-Run `python3 tools/catalog.py check`, `python3 -m unittest discover -s tests` and `python3 tools/verify_assets.py`. Submit the metadata and test results for review. Leave all packages and artwork upstream. The staging command skips external entries. The client never enumerates upstream repositories or selects a newer tag on its own.
+Run `python3 tools/catalog.py check`, `python3 -m unittest discover -s tests` and `python3 tools/verify_assets.py`. Submit the metadata and test results for review. Leave packages upstream. For a Sente app, copy `package/pictures/icon.hvif` from the reviewed tag to `assets/<id>.hvif`, check that its license matches `assets/sente-LICENSE` and register it in `assets/airStore.rdef` as a `VICN` resource named after the app ID. The staging command skips external entries. The client never enumerates upstream repositories or selects a newer tag on its own.
 
 ## Prepare an airStore-hosted package
 

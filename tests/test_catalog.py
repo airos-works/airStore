@@ -35,6 +35,15 @@ class CatalogTest(unittest.TestCase):
                 self.assertEqual(asset(app, arch, build),
                                  f'{app["id"]}-{build["version"]}-{platform}-{arch}.hpkg')
 
+    def test_sente_icons(self):
+        assets = ROOT / "assets"
+        resources = (assets / "airStore.rdef").read_text()
+        for app in self.data["external"]:
+            key = app["id"]
+            with self.subTest(app=key):
+                self.assertIn(f""", "{key}") #'VICN' import "{key}.hvif";""", resources)
+                self.assertTrue((assets / f"{key}.hvif").read_bytes().startswith(b"ncif"))
+
     def test_stage_skips_external_releases(self):
         build = next(iter(self.data["external"][0]["builds"].values()))
         with tempfile.TemporaryDirectory() as folder:

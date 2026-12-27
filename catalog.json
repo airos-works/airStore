@@ -528,6 +528,31 @@
       }
     },
     {
+      "id": "airsteam",
+      "name": "airSteam",
+      "publisher": "air/OS",
+      "group": "Utilities",
+      "category": "Games",
+      "craft": false,
+      "hidden": false,
+      "accent": "307db0",
+      "tagline": "Open your Steam library in a Linux virtual machine.",
+      "about": "Run the Linux Steam client in a window or full screen. Choose a guest resolution from the View menu. airSteam uses the virtual machine tools in airDroid. You can leave Android unconfigured. Steam downloads directly from Valve on first launch. This independent launcher requires a Steam account.",
+      "notes": "Requires x86_64, NVMM, hardware virtualization and a Vulkan GPU. Allow 16 GiB of RAM and 10 GiB of free space plus room for games. The 96 GiB virtual disk grows as you install games. Removing airSteam keeps the disk in ~/airSteam. Performance and compatibility vary. Anti-cheat, controllers and Proton are unverified.",
+      "updated": "2026-12-28",
+      "builds": {
+        "x86_64": {
+          "requires": [
+            "airdroid"
+          ],
+          "version": "0.1.0-19",
+          "bytes": 546493055,
+          "sha256": "f313f89193c4ab025435e72a8a48a277f460680d960a9f7f360fee9fde4ed2d9",
+          "release": "packages-20261228-airsteam"
+        }
+      }
+    },
+    {
       "id": "aircase",
       "name": "airCase",
       "publisher": "air/OS",

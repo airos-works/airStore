@@ -483,7 +483,8 @@ StoreWindow::_BuildListPage()
 				craft.push_back(app.id);
 			else if (app.publisher == "Sente")
 				sente.push_back(app.id);
-			else if (app.id == "aircase" || app.id == "airdroid" || app.id == "weather")
+			else if (app.id == "aircase" || app.id == "airdroid"
+				|| app.id == "airsteam" || app.id == "weather")
 				native.push_back(app.id);
 			else
 				ported.push_back(app.id);

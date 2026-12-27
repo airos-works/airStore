@@ -64,3 +64,4 @@ resource(1029, "cally") #'VICN' import "cally.hvif";
 resource(1030, "boffin") #'VICN' import "boffin.hvif";
 resource(1031, "spotty") #'VICN' import "spotty.hvif";
 resource(1032, "markdown") #'VICN' import "markdown.hvif";
+resource(1033, "airsteam") #'VICN' import "airsteam.hvif";

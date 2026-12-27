@@ -332,6 +332,36 @@
       }
     },
     {
+      "id": "bambustudio",
+      "name": "Bambu Studio",
+      "publisher": "air/OS",
+      "group": "Design & photo",
+      "category": "3D printing",
+      "craft": false,
+      "hidden": false,
+      "accent": "00ae42",
+      "tagline": "Slice 3D models and preview each layer before printing.",
+      "about": "Arrange parts on multiple plates, assign filament colors and generate supports for Bambu Lab and other FDM printers. Slice and export G-code or .gcode.3mf files offline. To print directly to a Bambu Lab printer, enable LAN-only mode and Developer Mode on the printer. This port includes Open Bamboo Networking. Bambu cloud services and MakerWorld are unavailable.",
+      "notes": "Import SVG outlines as separate color regions and rotate individual letters in embossed text. This build also fixes tree supports and respects AMS capacity when grouping filaments on dual-extruder printers.",
+      "updated": "2026-12-27",
+      "builds": {
+        "x86_64": {
+          "requires": [],
+          "version": "2.9.2.65~airos1-1",
+          "bytes": 135082223,
+          "sha256": "7f8e56d9faa4c42b21e8737ad0315b151f94ce6814f39324da8fe640745437fe",
+          "release": "packages-20261227-bambustudio"
+        },
+        "arm64": {
+          "requires": [],
+          "version": "2.9.2.65~airos1-1",
+          "bytes": 132107650,
+          "sha256": "04df9977ba0c3cdeb962de459df7c4a20bbd11e6fc8673a1a308c7c81a31ad1d",
+          "release": "packages-20261227-bambustudio"
+        }
+      }
+    },
+    {
       "id": "aurora",
       "name": "Aurora",
       "publisher": "air/OS",

@@ -2,7 +2,7 @@
 
 airStore browses, installs, updates and removes approved HPKGs on air/OS. Get the [airStore package for your architecture](https://github.com/airos-works/airStore/releases/latest) or open **Applications → airStore** on a current image that includes it.
 
-[catalog.json](catalog.json) is the directory of approved apps and builds for air/OS. The catalog includes the ten Craft applications, MSGA, Aurora, Code – OSS, GitHub Desktop, pgAdmin 4, airCase, Weather, Signal, Proton VPN and Proton Mail Bridge. The x86_64 catalog also includes airDroid and Telegram. Shared packages such as Aurora are installed alongside the apps that need them. Support packages such as Python are hidden from search.
+[catalog.json](catalog.json) is the directory of approved apps and builds for air/OS. The catalog includes the ten Craft applications, Bambu Studio, MSGA, Aurora, Code – OSS, GitHub Desktop, pgAdmin 4, airCase, Weather, Signal, Proton VPN and Proton Mail Bridge. The x86_64 catalog also includes airDroid and Telegram. Shared packages such as Aurora are installed alongside the apps that need them. Support packages such as Python are hidden from search.
 
 ## Sente apps
 

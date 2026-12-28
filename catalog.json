@@ -1154,15 +1154,15 @@
       "accent": "1ea9a7",
       "tagline": "Play local audio and browse music on desktop or mobile.",
       "about": "Open local tracks, build a queue and control playback from a native window or MobileShell. Search for tracks, albums and artists, or browse liked tracks and playlists with a compatible account. Unofficial client, not affiliated with TIDAL.",
-      "notes": "Configure sign-in on the welcome screen. TIDAL Developer apps can browse collections with a local redirect. Local playback works without an account. Streaming requires a compatible upstream PKCE client and a subscription. No credentials are included. Live account playback is unverified. Sessions last until exit. Protected tracks are unsupported.",
+      "notes": "Sign in with profile access alone or include your collection. Set up a registered redirect on the welcome screen. Local playback works without an account. Streaming requires a compatible upstream PKCE client and a subscription. No credentials are included. Live account playback is unverified. Sessions last until exit. Protected tracks are unsupported.",
       "updated": "2026-12-28",
       "builds": {
         "x86_64": {
           "requires": [],
-          "version": "0.6.0-3",
-          "bytes": 1398927,
-          "sha256": "72f5a3066b38f3158f5b4fbae3fad1c93eee36f31d593de56c7e03f33964805b",
-          "release": "packages-20261228-seaglass-3"
+          "version": "0.6.0-4",
+          "bytes": 1401559,
+          "sha256": "420d208fb4217ff628d80d4d648e48fea0048977960188393dc6abc9c4ca0e6a",
+          "release": "packages-20261228-seaglass-4"
         }
       }
     }

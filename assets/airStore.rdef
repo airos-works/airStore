@@ -66,3 +66,4 @@ resource(1031, "spotty") #'VICN' import "spotty.hvif";
 resource(1032, "markdown") #'VICN' import "markdown.hvif";
 resource(1033, "airsteam") #'VICN' import "airsteam.hvif";
 resource(1034, "seaglass") #'VICN' import "seaglass.hvif";
+resource(1035, "airmesh") #'VICN' import "airmesh.hvif";

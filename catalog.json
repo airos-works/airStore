@@ -62,6 +62,36 @@
       }
     },
     {
+      "id": "airmesh",
+      "name": "airMesh",
+      "publisher": "air/OS",
+      "group": "Communication",
+      "category": "Mesh radio",
+      "craft": false,
+      "hidden": false,
+      "accent": "206c78",
+      "tagline": "Send messages through a MeshCore radio.",
+      "about": "Connect a companion radio over Bluetooth LE, USB serial or TCP. Chat with contacts and groups, create private channels, check sensor readings and manage radio settings on desktop and mobile.",
+      "notes": "First beta. Requires companion firmware and air/OS hrev60207-5095 or later. Bluetooth pairing and over-the-air delivery still need field testing. Use TCP only on trusted networks.",
+      "updated": "2026-12-30",
+      "builds": {
+        "arm64": {
+          "requires": [],
+          "version": "0.1.0-1",
+          "bytes": 253319,
+          "sha256": "df647b84fe50c4fee6b93a1b3bf196f9e2e438ab10f9f105a1905dcd7e3f67ee",
+          "release": "packages-20261230-airmesh"
+        },
+        "x86_64": {
+          "requires": [],
+          "version": "0.1.0-1",
+          "bytes": 273831,
+          "sha256": "01444606c878e13043e59f293c2bb72f1bf860d28dcb1ca5fa087a039d52eec4",
+          "release": "packages-20261230-airmesh"
+        }
+      }
+    },
+    {
       "id": "figcraft",
       "name": "FigCraft",
       "publisher": "air/OS",

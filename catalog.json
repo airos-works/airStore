@@ -72,22 +72,22 @@
       "accent": "206c78",
       "tagline": "Send messages through a MeshCore radio.",
       "about": "Connect a companion radio over Bluetooth LE, USB serial or TCP. Chat with contacts and groups, create private channels, check sensor readings and manage radio settings on desktop and mobile.",
-      "notes": "First beta. Requires companion firmware and air/OS hrev60207-5095 or later. Bluetooth pairing and over-the-air delivery still need field testing. Use TCP only on trusted networks.",
-      "updated": "2026-12-30",
+      "notes": "Beta 2 keeps the encrypted link open after pairing and avoids a file monitor crash on older systems. Requires companion firmware and air/OS hrev60207-5095 or later. Field testing is in progress. Use TCP only on trusted networks.",
+      "updated": "2026-12-31",
       "builds": {
         "arm64": {
           "requires": [],
-          "version": "0.1.0-1",
-          "bytes": 253319,
-          "sha256": "df647b84fe50c4fee6b93a1b3bf196f9e2e438ab10f9f105a1905dcd7e3f67ee",
-          "release": "packages-20261230-airmesh"
+          "version": "0.1.0-2",
+          "bytes": 254549,
+          "sha256": "942ffb7f6ac2d2ba19311e47905393b81a017746794dc90a7b77d1acf1edd53b",
+          "release": "packages-20261231-airmesh-2"
         },
         "x86_64": {
           "requires": [],
-          "version": "0.1.0-1",
-          "bytes": 273831,
-          "sha256": "01444606c878e13043e59f293c2bb72f1bf860d28dcb1ca5fa087a039d52eec4",
-          "release": "packages-20261230-airmesh"
+          "version": "0.1.0-2",
+          "bytes": 274959,
+          "sha256": "4fdc950e42a743641a98ba6f672fd888c6826057d514a6526a45b40b87566e0d",
+          "release": "packages-20261231-airmesh-2"
         }
       }
     },

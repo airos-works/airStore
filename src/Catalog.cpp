@@ -40,7 +40,8 @@ const Gallery galleries[] = {
 	{"lightcraft", {"Develop workspace", "Crop tools", "Presets and mixer"}},
 	{"effectcraft", {"Composition", "Graph editor", "Render queue"}},
 	{"pdfcraft", {"Document viewer", "Forms panel", nullptr}},
-	{"vectorcraft", {"Illustration canvas", "Bézier curves", "Dimensions"}}
+	{"vectorcraft", {"Illustration canvas", "Bézier curves", "Dimensions"}},
+	{"airmesh", {"Desktop channel chat", "Mobile conversation list", nullptr}}
 };
 
 bool Token(const BString& value, const char* extra)

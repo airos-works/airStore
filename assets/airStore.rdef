@@ -67,3 +67,5 @@ resource(1032, "markdown") #'VICN' import "markdown.hvif";
 resource(1033, "airsteam") #'VICN' import "airsteam.hvif";
 resource(1034, "seaglass") #'VICN' import "seaglass.hvif";
 resource(1035, "airmesh") #'VICN' import "airmesh.hvif";
+resource(120) #'JPEG' import "airmesh-0.jpg";
+resource(121) #'JPEG' import "airmesh-1.jpg";

@@ -42,21 +42,21 @@
       "accent": "a59ad6",
       "tagline": "Slack channels, threads and messages.",
       "about": "Follow channels, reply in threads and keep direct messages close. Switch between workspaces in the same window.",
-      "notes": "Paste images from the system clipboard into a conversation. MSGA now lets air/OS shut down or restart while it is open.",
-      "updated": "2026-12-21",
+      "notes": "Filter Threads to show only unread conversations, mark all threads as read, or load the next page with Show more threads. Keyboard navigation now shows a clearer focus ring.",
+      "updated": "2027-01-01",
       "builds": {
         "x86_64": {
-          "version": "43~airos1-20",
-          "bytes": 2287390,
-          "sha256": "850031c3c5735973f969cf93a082f86f0ec1f64cfe21584dbffc134dbab2a530",
-          "release": "packages-20261221",
+          "version": "56~airos1-1",
+          "bytes": 2540338,
+          "sha256": "eee36731a57d2c2a9044723165125fb81558d891bdd956f007809f2e86337cd5",
+          "release": "packages-20270101-msga-56",
           "requires": []
         },
         "arm64": {
-          "version": "43~airos1-20",
-          "bytes": 2253770,
-          "sha256": "eea87d8035c139a74df4a9f939ca2e5d45c19a48484350fdde2495981012640c",
-          "release": "packages-20261221",
+          "version": "56~airos1-1",
+          "bytes": 2501781,
+          "sha256": "878aff5c82dc5f28ad5001c3c023efb184e3975b860ddc857805f6de62bf7ca6",
+          "release": "packages-20270101-msga-56",
           "requires": []
         }
       }
